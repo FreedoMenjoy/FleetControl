@@ -11,8 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -37,6 +35,7 @@ import com.fleetcontrol.app.ui.common.rememberOrderFilePicker
 import com.fleetcontrol.app.ui.components.EmptyState
 import com.fleetcontrol.app.ui.components.ExpandableCard
 import com.fleetcontrol.app.ui.components.NameDialog
+import com.fleetcontrol.app.ui.components.ExportDialog
 import com.fleetcontrol.app.ui.components.SideNotice
 
 @Composable
@@ -50,6 +49,7 @@ fun SavedScreen(
     val pickFile = rememberOrderFilePicker { viewModel.importText(it) }
     val ctx = LocalContext.current
     var renaming by remember { mutableStateOf<SavedOrder?>(null) }
+    var exportingOrder by remember { mutableStateOf<SavedOrder?>(null) }
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
@@ -66,7 +66,6 @@ fun SavedScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     items(orders, key = { it.id }) { order ->
-                        var exportMenu by remember { mutableStateOf(false) }
                         ExpandableCard(title = order.name) {
                             orderSummaryLines(ctx, order).forEach { line ->
                                 if (line.isBlank()) Text("") else Text(line, style = MaterialTheme.typography.bodySmall)
@@ -80,20 +79,8 @@ fun SavedScreen(
                                 }
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Box {
-                                    OutlinedButton(onClick = { exportMenu = true }) {
-                                        Text(stringResource(R.string.fc_export) + "  ▾")
-                                    }
-                                    DropdownMenu(expanded = exportMenu, onDismissRequest = { exportMenu = false }) {
-                                        DropdownMenuItem(
-                                            text = { Text(stringResource(R.string.fc_export_json)) },
-                                            onClick = { exportMenu = false; exporter.exportJson(order) },
-                                        )
-                                        DropdownMenuItem(
-                                            text = { Text(stringResource(R.string.fc_export_pdf)) },
-                                            onClick = { exportMenu = false; exporter.exportPdf(order) },
-                                        )
-                                    }
+                                OutlinedButton(onClick = { exportingOrder = order }) {
+                                    Text(stringResource(R.string.fc_export))
                                 }
                                 Button(onClick = { onOpenOrder(order) }) { Text(stringResource(R.string.fc_saved_open)) }
                             }
@@ -104,6 +91,20 @@ fun SavedScreen(
         }
 
         SideNotice(notice, viewModel::clearNotice, Modifier.align(Alignment.BottomEnd).padding(12.dp))
+    }
+
+    exportingOrder?.let { order ->
+        ExportDialog(
+            onDismiss = { exportingOrder = null },
+            onSave = { format ->
+                exportingOrder = null
+                exporter.save(order, format)
+            },
+            onSaveAndShare = { format ->
+                exportingOrder = null
+                exporter.share(order, format)
+            },
+        )
     }
 
     renaming?.let { order ->

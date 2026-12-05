@@ -21,8 +21,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.material3.MaterialTheme
@@ -50,6 +48,7 @@ import com.fleetcontrol.app.ui.AppViewModelProvider
 import com.fleetcontrol.app.ui.common.asString
 import com.fleetcontrol.app.ui.common.rememberOrderExporter
 import com.fleetcontrol.app.ui.components.NameDialog
+import com.fleetcontrol.app.ui.components.ExportDialog
 import com.fleetcontrol.app.ui.components.SideNotice
 import com.fleetcontrol.app.ui.screens.home.components.CargoList
 import com.fleetcontrol.app.ui.screens.home.components.PalletBrief
@@ -76,7 +75,7 @@ fun HomeScreen(viewModel: HomeViewModel = viewModel(factory = AppViewModelProvid
     val defaultOrderName = remember(orderPrefix) { OrderNaming.defaultName(orderPrefix) }
     val exporter = rememberOrderExporter { viewModel.showNotice(it) }
     var saveDialogOpen by remember { mutableStateOf(false) }
-    var exportMenuOpen by remember { mutableStateOf(false) }
+    var exportDialogOpen by remember { mutableStateOf(false) }
     var showBody by rememberSaveable { mutableStateOf(true) }
     var hintOpen by remember { mutableStateOf(false) }
     var fullScreenView by rememberSaveable { mutableStateOf(false) }
@@ -222,26 +221,28 @@ fun HomeScreen(viewModel: HomeViewModel = viewModel(factory = AppViewModelProvid
             if (state.cargo.isNotEmpty()) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(onClick = { saveDialogOpen = true }) { Text(stringResource(R.string.fc_save_order)) }
-                    Box {
-                        OutlinedButton(onClick = { exportMenuOpen = true }) {
-                            Text(stringResource(R.string.fc_export) + "  ▾")
-                        }
-                        DropdownMenu(expanded = exportMenuOpen, onDismissRequest = { exportMenuOpen = false }) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.fc_export_json)) },
-                                onClick = { exportMenuOpen = false; exporter.exportJson(viewModel.currentOrder(orderPrefix)) },
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.fc_export_pdf)) },
-                                onClick = { exportMenuOpen = false; exporter.exportPdf(viewModel.currentOrder(orderPrefix)) },
-                            )
-                        }
+                    OutlinedButton(onClick = { exportDialogOpen = true }) {
+                        Text(stringResource(R.string.fc_export))
                     }
                 }
             }
         }
     }
         SideNotice(state.notice, viewModel::clearNotice, Modifier.align(Alignment.BottomEnd).padding(12.dp))
+    }
+
+    if (exportDialogOpen) {
+        ExportDialog(
+            onDismiss = { exportDialogOpen = false },
+            onSave = { format ->
+                exportDialogOpen = false
+                exporter.save(viewModel.currentOrder(orderPrefix), format)
+            },
+            onSaveAndShare = { format ->
+                exportDialogOpen = false
+                exporter.share(viewModel.currentOrder(orderPrefix), format)
+            },
+        )
     }
 
     if (fullScreenView) {

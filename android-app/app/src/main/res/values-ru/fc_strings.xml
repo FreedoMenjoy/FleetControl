@@ -22,6 +22,8 @@
     <string name="fc_export_pdf">В PDF</string>
     <string name="fc_export_ok">Файл сохранён</string>
     <string name="fc_export_fail">Не удалось сохранить файл</string>
+    <string name="fc_export_save_and_share">Сохранить и поделиться</string>
+    <string name="fc_export_share_title">Поделиться файлом</string>
     <string name="fc_order_name_title">Сохранить заказ</string>
     <string name="fc_order_name_hint">Название (необязательно: «%1$s»)</string>
     <string name="fc_msg_order_saved">Заказ «%1$s» сохранён в «Сохранёнки»</string>

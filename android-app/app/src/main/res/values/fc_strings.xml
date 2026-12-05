@@ -1,5 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">FleetControl</string>
     <string name="fc_ok">OK</string>
     <string name="fc_cancel">Cancel</string>
     <string name="fc_save">Save</string>
@@ -22,6 +23,8 @@
     <string name="fc_export_pdf">As PDF</string>
     <string name="fc_export_ok">File saved</string>
     <string name="fc_export_fail">Could not save the file</string>
+    <string name="fc_export_save_and_share">Save and share</string>
+    <string name="fc_export_share_title">Share export file</string>
     <string name="fc_order_name_title">Save order</string>
     <string name="fc_order_name_hint">Name (optional: вЂњ%1$sвЂќ)</string>
     <string name="fc_msg_order_saved">Order вЂњ%1$sвЂќ saved to Saved</string>
