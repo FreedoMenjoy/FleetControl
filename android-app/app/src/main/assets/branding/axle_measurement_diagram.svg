@@ -27,7 +27,7 @@
      showguides="true"
      inkscape:zoom="0.76772152"
      inkscape:cx="873.36356"
-     inkscape:cy="258.5573"
+     inkscape:cy="259.85985"
      inkscape:window-width="2560"
      inkscape:window-height="1494"
      inkscape:window-x="-11"
@@ -119,7 +119,9 @@
      font-family="Arial, sans-serif"
      font-size="32px"
      fill="#1c315c"
-     id="text2">От передней стенки кузова до центра каждой оси</text>
+     id="text2"><tspan
+       style="fill:#204b9b;fill-opacity:1"
+       id="tspan1">От передней стенки кузова до центра каждой оси</tspan></text>
   <g
      id="truck"
      transform="translate(0,48.194559)">
