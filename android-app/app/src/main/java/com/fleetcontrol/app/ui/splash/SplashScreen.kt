@@ -117,7 +117,7 @@ fun SplashScreen(onFinished: () -> Unit) {
             drawSpinningWheels(wheel)
         }
         Image(
-            painter = painterResource(if (dark) com.fleetcontrol.app.R.drawable.wordmark_light else com.fleetcontrol.app.R.drawable.wordmark),
+            painter = painterResource(if (dark) com.fleetcontrol.app.R.drawable.wordmark else com.fleetcontrol.app.R.drawable.wordmark_light_theme),
             contentDescription = "FleetControl",
             contentScale = ContentScale.Fit,
             modifier = Modifier
