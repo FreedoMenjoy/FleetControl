@@ -30,8 +30,8 @@ class AxleDraw(
 fun defaultAxleDraws(truck: Truck, overloadedAxles: Set<Int>): List<AxleDraw> =
     if (truck.axles.isEmpty()) {
         listOf(
-            AxleDraw(xMm = -1100, wheelsPerSide = 1, overloaded = false),
-            AxleDraw(xMm = (truck.lengthMm * 0.7f).toInt(), wheelsPerSide = 2, overloaded = false),
+            AxleDraw(xMm = -truck.cabinLengthMm - truck.cabinGapMm + 800, wheelsPerSide = 1, overloaded = false),
+            AxleDraw(xMm = truck.lengthMm - 700, wheelsPerSide = 2, overloaded = false),
         )
     } else {
         truck.axles.map { AxleDraw(it.positionMm, it.wheelsPerSide, it.positionMm in overloadedAxles) }
@@ -499,7 +499,7 @@ fun DrawScope.drawTruckScene(
         for ((fi, y) in listOf(4 to cabY0, 5 to cabY1)) {
             val n = upper.normals[fi]
             if (cam.rotateDir(n.x, n.y, n.z).y < 0f) {
-                val xa = cabX0 + SETBACK + 150f; val xb = cabX1 - 300f
+                val xa = cabX0 + 550f; val xb = xa + 900f
                 val za = CAB_SPLIT + 150f; val zb = CAB_TOP - 170f
                 polygon(
                     listOf(cam.screen(xa, y, za), cam.screen(xb, y, za), cam.screen(xb, y, zb), cam.screen(xa, y, zb)),
