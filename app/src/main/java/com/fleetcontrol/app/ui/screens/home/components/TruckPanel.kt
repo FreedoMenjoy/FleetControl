@@ -31,7 +31,6 @@ import androidx.compose.ui.unit.dp
 import com.fleetcontrol.app.R
 import com.fleetcontrol.app.domain.model.Truck
 import com.fleetcontrol.app.domain.model.TruckCatalog
-import com.fleetcontrol.app.domain.model.PresetNames
 import com.fleetcontrol.app.ui.common.UiText
 import com.fleetcontrol.app.ui.common.asString
 import com.fleetcontrol.app.ui.common.truckDisplayName
@@ -78,12 +77,12 @@ fun TruckPanel(
                         Text(stringResource(R.string.fc_truck_custom))
                     }
                     catalog.readyTemplates
-                        .filter { it.name in setOf(PresetNames.GAZELLE, PresetNames.SEMI, PresetNames.TRUCK_5T) }
+                        .filter { it.name in setOf("Газель", "Фура 13,6 м", "Грузовик 5 т") }
                         .sortedBy { preset ->
                             when (preset.name) {
-                                PresetNames.GAZELLE -> 0
-                                PresetNames.SEMI -> 1
-                                PresetNames.TRUCK_5T -> 2
+                                "Газель" -> 0
+                                "Фура 13,6 м" -> 1
+                                "Грузовик 5 т" -> 2
                                 else -> 3
                             }
                         }

@@ -8,7 +8,6 @@ import com.fleetcontrol.app.domain.model.CargoItem
 import com.fleetcontrol.app.domain.model.PalletTemplate
 import com.fleetcontrol.app.domain.model.PalletType
 import com.fleetcontrol.app.domain.model.PlacementWarning
-import com.fleetcontrol.app.domain.model.PresetNames
 import com.fleetcontrol.app.domain.model.SavedOrder
 import com.fleetcontrol.app.domain.model.Truck
 import com.fleetcontrol.app.domain.model.TruckLimits
@@ -62,9 +61,9 @@ fun PlacementWarning.textRes(): Int = when (this) {
 
 fun truckDisplayName(ctx: Context, name: String?): String = when (name) {
     null -> ctx.getString(R.string.fc_truck_unnamed)
-    PresetNames.GAZELLE -> ctx.getString(R.string.fc_preset_gazelle)
-    PresetNames.TRUCK_5T -> ctx.getString(R.string.fc_preset_truck5t)
-    PresetNames.SEMI -> ctx.getString(R.string.fc_preset_semi)
+    "Газель" -> ctx.getString(R.string.fc_preset_gazelle)
+    "Грузовик 5 т" -> ctx.getString(R.string.fc_preset_truck5t)
+    "Фура 13,6 м" -> ctx.getString(R.string.fc_preset_semi)
     else -> name
 }
 

@@ -5,6 +5,7 @@ import com.fleetcontrol.app.domain.model.PlacementMode
 import com.fleetcontrol.app.domain.model.PlacementWarning
 import com.fleetcontrol.app.domain.model.Truck
 import com.fleetcontrol.app.domain.model.TruckLimits
+import com.fleetcontrol.app.domain.model.TruckPresets
 import kotlin.math.ceil
 import kotlin.math.max
 
@@ -19,12 +20,13 @@ data class TruckSize(
 
 data class AssignedItem(val item: CargoItem, val quantity: Int)
 
-data class TruckAssignment(val size: TruckSize, val items: List<AssignedItem>)
+data class TruckAssignment(val size: TruckSize, val items: List<AssignedItem>, val truck: Truck? = null)
 
 sealed interface TruckSuggestion {
     data class Single(val size: TruckSize) : TruckSuggestion
     data class Multiple(val trucks: List<TruckAssignment>) : TruckSuggestion
     data class Impossible(val items: List<CargoItem>) : TruckSuggestion
+    data class AxleAlternatives(val trucks: List<Truck>, val hasTwoSafeOptions: Boolean) : TruckSuggestion
 }
 
 object TruckPicker {
@@ -51,6 +53,29 @@ object TruckPicker {
         if (impossible.isNotEmpty()) return TruckSuggestion.Impossible(impossible)
         pickSingle(cargo)?.let { return TruckSuggestion.Single(it) }
         return TruckSuggestion.Multiple(split(cargo))
+    }
+
+    fun suggestAxleAlternatives(cargo: List<CargoItem>): TruckSuggestion.AxleAlternatives {
+        val candidates = TruckPresets.all.map { truck ->
+            val result = CargoPlanner.plan(truck, cargo, PlacementMode.AXLE_SAFE)
+            val overload = result.axleLoads.sumOf { it.overloadKg }
+            val maxRatio = result.axleLoads.maxOfOrNull { it.ratio } ?: Double.MAX_VALUE
+            Triple(truck, result, overload + maxRatio * 0.001)
+        }.sortedWith(
+            compareBy<Triple<Truck, com.fleetcontrol.app.domain.model.PlacementResult, Double>> { it.second.notPlacedCount }
+                .thenBy { it.second.warnings.contains(PlacementWarning.OVER_CAPACITY) }
+                .thenBy { it.third },
+        )
+        val safe = candidates.filter { (_, result, _) ->
+            result.notPlacedCount == 0 &&
+                PlacementWarning.OVER_CAPACITY !in result.warnings &&
+                !result.hasOverload
+        }
+        val selected = if (safe.size >= 2) safe.take(2) else candidates.take(2)
+        return TruckSuggestion.AxleAlternatives(
+            trucks = selected.map { it.first },
+            hasTwoSafeOptions = safe.size >= 2,
+        )
     }
 
     private fun canTravelAlone(item: CargoItem): Boolean {

@@ -9,7 +9,7 @@ import com.fleetcontrol.app.ui.common.Notice
 import com.fleetcontrol.app.ui.common.UiText
 
 data class HomeUiState(
-    val truck: Truck = TruckPresets.SEMI_TRAILER,
+    val truck: Truck = TruckPresets.all.first { it.name == "Фура 13,6 м" },
     val isCustomTruck: Boolean = false,
     val cargo: List<CargoItem> = emptyList(),
     val result: PlacementResult? = null,
