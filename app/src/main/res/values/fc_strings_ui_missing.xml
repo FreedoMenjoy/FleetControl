@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="fc_axle_position_label">Axle position from body front</string>
+<string name="fc_axle_field_distance">Distance from the previous axle, m</string>
+    <string name="fc_unit_short_m">m</string>
+    <string name="fc_axle_wheels_lbl">Wheels per side</string>
+    <string name="fc_axle_one_wheel">One</string>
+    <string name="fc_axle_dual_wheel">Two (dual)</string>
+    <string name="fc_axle_empty_lbl">Unloaded</string>
+    <string name="fc_unit_short_kg">kg</string>
+    <string name="fc_axle_max_lbl">Permitted</string>
+    <string name="fc_sheet_close">Close</string>
+    <string name="fc_pallet_info_tier">Tier %1$d</string>
+    <string name="fc_pallet_info_dist">%1$s m from the side</string>
+    <string name="fc_stepper_minus">Decrease</string>
+    </resources>
