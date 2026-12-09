@@ -1,0 +1,42 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources><plurals name="fc_axles_tile_count">
+        <item quantity="one">%d axle</item>
+        <item quantity="other">%d axles</item>
+    </plurals>
+    <plurals name="fc_stat_pallets">
+        <item quantity="one">pallet</item>
+        <item quantity="other">pallets</item>
+    </plurals>
+    <plurals name="fc_cargo_groups">
+        <item quantity="one">%d group</item>
+        <item quantity="other">%d groups</item>
+    </plurals>
+    <plurals name="fc_banner_not_placed">
+        <item quantity="one">%1$d of %2$d pallets did not fit</item>
+        <item quantity="other">%1$d of %2$d pallets did not fit</item>
+    </plurals>
+    <plurals name="fc_tag_tiers">
+        <item quantity="one">%d tier</item>
+        <item quantity="other">%d tiers</item>
+    </plurals>
+<plurals name="fc_sheet_multi_title">
+        <item quantity="one">%d vehicle needed</item>
+        <item quantity="other">%d vehicles needed</item>
+    </plurals>
+    <plurals name="fc_sheet_save_n_orders">
+        <item quantity="one">Save %d order</item>
+        <item quantity="other">Save %d orders</item>
+    </plurals>
+    <plurals name="fc_pallets_count">
+        <item quantity="one">%d pallet</item>
+        <item quantity="other">%d pallets</item>
+    </plurals>
+    <plurals name="fc_sheet_multi_warn_title">
+        <item quantity="one">%d order will be created</item>
+        <item quantity="other">%d orders will be created</item>
+    </plurals>
+    <plurals name="fc_cargo_in_body">
+        <item quantity="one">In the body: %1$d pallet, %2$s kg</item>
+        <item quantity="other">In the body: %1$d pallets, %2$s kg</item>
+    </plurals>
+</resources>
