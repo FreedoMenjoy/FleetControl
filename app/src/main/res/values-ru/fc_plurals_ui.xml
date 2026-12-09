@@ -1,0 +1,62 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources><plurals name="fc_axles_tile_count">
+        <item quantity="one">%d ось</item>
+        <item quantity="few">%d оси</item>
+        <item quantity="many">%d осей</item>
+        <item quantity="other">%d оси</item>
+    </plurals>
+    <plurals name="fc_stat_pallets">
+        <item quantity="one">паллета</item>
+        <item quantity="few">паллеты</item>
+        <item quantity="many">паллет</item>
+        <item quantity="other">паллет</item>
+    </plurals>
+    <plurals name="fc_cargo_groups">
+        <item quantity="one">%d группа</item>
+        <item quantity="few">%d группы</item>
+        <item quantity="many">%d групп</item>
+        <item quantity="other">%d групп</item>
+    </plurals>
+    <plurals name="fc_banner_not_placed">
+        <item quantity="one">Не поместилась %1$d паллета из %2$d</item>
+        <item quantity="few">Не поместились %1$d паллеты из %2$d</item>
+        <item quantity="many">Не поместилось %1$d паллет из %2$d</item>
+        <item quantity="other">Не поместилось %1$d паллет из %2$d</item>
+    </plurals>
+    <plurals name="fc_tag_tiers">
+        <item quantity="one">В %d ярус</item>
+        <item quantity="few">В %d яруса</item>
+        <item quantity="many">В %d ярусов</item>
+        <item quantity="other">В %d яруса</item>
+    </plurals>
+<plurals name="fc_sheet_multi_title">
+        <item quantity="one">Нужна %d машина</item>
+        <item quantity="few">Нужно %d машины</item>
+        <item quantity="many">Нужно %d машин</item>
+        <item quantity="other">Нужно %d машины</item>
+    </plurals>
+    <plurals name="fc_sheet_save_n_orders">
+        <item quantity="one">Сохранить %d заказ</item>
+        <item quantity="few">Сохранить %d заказа</item>
+        <item quantity="many">Сохранить %d заказов</item>
+        <item quantity="other">Сохранить %d заказа</item>
+    </plurals>
+    <plurals name="fc_pallets_count">
+        <item quantity="one">%d паллета</item>
+        <item quantity="few">%d паллеты</item>
+        <item quantity="many">%d паллет</item>
+        <item quantity="other">%d паллеты</item>
+    </plurals>
+    <plurals name="fc_sheet_multi_warn_title">
+        <item quantity="one">Будет создан %d заказ</item>
+        <item quantity="few">Будет создано %d заказа</item>
+        <item quantity="many">Будет создано %d заказов</item>
+        <item quantity="other">Будет создано %d заказа</item>
+    </plurals>
+    <plurals name="fc_cargo_in_body">
+        <item quantity="one">В кузове %1$d паллета, %2$s кг</item>
+        <item quantity="few">В кузове %1$d паллеты, %2$s кг</item>
+        <item quantity="many">В кузове %1$d паллет, %2$s кг</item>
+        <item quantity="other">В кузове %1$d паллеты, %2$s кг</item>
+    </plurals>
+</resources>
