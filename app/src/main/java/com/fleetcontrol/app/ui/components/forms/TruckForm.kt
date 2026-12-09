@@ -29,6 +29,7 @@ import com.fleetcontrol.app.domain.model.Truck
 import com.fleetcontrol.app.domain.model.TruckLimits
 import com.fleetcontrol.app.domain.model.AxleLimits
 import com.fleetcontrol.app.ui.common.FieldIssue
+import com.fleetcontrol.app.ui.common.FormError
 import com.fleetcontrol.app.ui.common.LocalAppLocale
 import com.fleetcontrol.app.ui.common.TruckRules
 import com.fleetcontrol.app.ui.common.asString
@@ -59,7 +60,19 @@ class TruckFormState(truck: Truck, locale: Locale) {
     var load by mutableStateOf("")
     var cabinLength by mutableStateOf("1,8")
     var cabinGap by mutableStateOf("0,05")
+    var cabinLengthMm by mutableStateOf(1800)
+    var cabinGapMm by mutableStateOf(50)
     var submitted by mutableStateOf(false)
+
+    fun updateCabinLength(value: String) {
+        cabinLength = value
+        value.toDoubleLoose()?.let { cabinLengthMm = (it * 1000).roundToInt() }
+    }
+
+    fun updateCabinGap(value: String) {
+        cabinGap = value
+        value.toDoubleLoose()?.let { cabinGapMm = (it * 1000).roundToInt() }
+    }
     val axleRows = mutableStateListOf<AxleDraft>()
     private val rules = TruckRules(locale)
 
@@ -74,6 +87,8 @@ class TruckFormState(truck: Truck, locale: Locale) {
         load = formatKg(truck.maxLoadKg)
         cabinLength = formatMeters(truck.cabinLengthMm, locale)
         cabinGap = formatMeters(truck.cabinGapMm, locale)
+        cabinLengthMm = truck.cabinLengthMm
+        cabinGapMm = truck.cabinGapMm
         submitted = false
         axleRows.clear()
         truck.axles.forEachIndexed { i, axle ->
@@ -141,6 +156,41 @@ class TruckFormState(truck: Truck, locale: Locale) {
         val dimensionsOk = lengthIssue() == null && widthIssue() == null && heightIssue() == null && loadIssue() == null && cabinLengthIssue() == null && cabinGapIssue() == null
         val axlesOk = (axleRows.isEmpty() || axleRows.size in 2..AxleLimits.MAX_AXLES) && axleRows.indices.all { positionIssue(it) == null && emptyIssue(it) == null && maxIssue(it) == null }
         return dimensionsOk && axlesOk
+    }
+
+    fun validateAxles() {
+        if (axleRows.isEmpty()) return
+        if (axleRows.size < 2) throw FormError(uiText(R.string.fc_err_axles_min))
+        if (axleRows.size > AxleLimits.MAX_AXLES) throw FormError(uiText(R.string.fc_axle_limit))
+        val entries = axleRows.mapIndexed { index, row ->
+            val position = row.position.toDoubleLoose()
+                ?: throw FormError(uiText(R.string.fc_err_required))
+            val empty = row.emptyLoad.toDoubleLoose()
+                ?: throw FormError(uiText(R.string.fc_err_required))
+            val max = row.maxLoad.toDoubleLoose()
+                ?: throw FormError(uiText(R.string.fc_err_required))
+            AxleLayout.Entry((position * 1000).roundToInt(), row.wheelsPerSide, empty, max)
+        }
+        AxleLayout.build(entries)
+    }
+
+    fun buildBody(base: Truck): Truck {
+        val edited = build()
+        return base.copy(
+            lengthMm = edited.lengthMm,
+            widthMm = edited.widthMm,
+            heightMm = edited.heightMm,
+            maxLoadKg = edited.maxLoadKg,
+            axles = edited.axles,
+        )
+    }
+
+    fun buildCabin(base: Truck): Truck {
+        val lengthMm = metersToMm(cabinLength)
+        val gapMm = metersToMm(cabinGap)
+        if (lengthMm !in 1800..4000) throw FormError(uiText(R.string.fc_cabin_length_error))
+        if (gapMm !in 20..2000) throw FormError(uiText(R.string.fc_cabin_gap_error))
+        return base.copy(cabinLengthMm = lengthMm, cabinGapMm = gapMm)
     }
 
     fun build(): Truck {

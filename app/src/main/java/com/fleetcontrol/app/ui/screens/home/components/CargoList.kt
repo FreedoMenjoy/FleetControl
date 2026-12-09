@@ -25,8 +25,6 @@ import com.fleetcontrol.app.R
 import com.fleetcontrol.app.domain.model.CargoItem
 import com.fleetcontrol.app.domain.model.PlacementMode
 import com.fleetcontrol.app.domain.model.PlacementResult
-import com.fleetcontrol.app.ui.common.UiText
-import com.fleetcontrol.app.ui.common.asString
 import com.fleetcontrol.app.ui.common.cargoDetails
 import com.fleetcontrol.app.ui.common.cargoTitle
 import com.fleetcontrol.app.ui.common.formatKg
@@ -36,7 +34,6 @@ import com.fleetcontrol.app.ui.common.textRes
 fun CargoList(
     cargo: List<CargoItem>,
     colorFor: (index: Int) -> Color,
-    errorText: UiText?,
     onRemove: (id: String) -> Unit,
 ) {
     val ctx = LocalContext.current
@@ -47,7 +44,6 @@ fun CargoList(
                 style = MaterialTheme.typography.titleMedium,
             )
             if (cargo.isEmpty()) Text(stringResource(R.string.fc_cargo_empty), style = MaterialTheme.typography.bodySmall)
-            if (errorText != null) Text(errorText.asString(), color = MaterialTheme.colorScheme.error)
 
             cargo.forEachIndexed { index, item ->
                 Row(verticalAlignment = Alignment.CenterVertically) {

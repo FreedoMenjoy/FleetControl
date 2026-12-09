@@ -11,6 +11,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -20,6 +24,8 @@ import com.fleetcontrol.app.R
 import com.fleetcontrol.app.domain.model.TruckLimits
 import com.fleetcontrol.app.domain.placement.TruckSuggestion
 import com.fleetcontrol.app.ui.common.LocalAppLocale
+import com.fleetcontrol.app.ui.common.UiText
+import com.fleetcontrol.app.ui.components.TimedErrorNotice
 import com.fleetcontrol.app.ui.common.cargoTitle
 import com.fleetcontrol.app.ui.common.formatKg
 import com.fleetcontrol.app.ui.common.formatMeters
@@ -30,11 +36,15 @@ import com.fleetcontrol.app.ui.screens.home.Suggestion
 fun SuggestionDialog(
     suggestion: Suggestion,
     onApply: () -> Unit,
-    onSave: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     val ctx = LocalContext.current
     val locale = LocalAppLocale.current
+    var showFailureNotice by remember(suggestion.afterFailure) { mutableStateOf(suggestion.afterFailure) }
+    TimedErrorNotice(
+        error = if (showFailureNotice) UiText.Res(R.string.fc_suggest_failed) else null,
+        onDismiss = { showFailureNotice = false },
+    )
 
     when (val result = suggestion.result) {
         is TruckSuggestion.Single -> AlertDialog(
@@ -42,21 +52,14 @@ fun SuggestionDialog(
             title = { Text(stringResource(R.string.fc_suggest_title)) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    if (suggestion.afterFailure) {
-                        Text(stringResource(R.string.fc_suggest_failed), color = MaterialTheme.colorScheme.error)
-                    }
                     Text(stringResource(R.string.fc_suggest_single_intro))
                     truckSpecLines(ctx, result.size.toTruck()).forEach { Text("• $it") }
+                    if (result.size.widthMm > 2550) Text(stringResource(R.string.fc_refrigerated_note), color = MaterialTheme.colorScheme.tertiary)
                     Text(stringResource(R.string.fc_suggest_note), style = MaterialTheme.typography.bodySmall)
                 }
             },
-            confirmButton = {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Button(onClick = onApply) { Text(stringResource(R.string.fc_suggest_apply)) }
-                    TextButton(onClick = onSave) { Text(stringResource(R.string.fc_save_as_order)) }
-                    TextButton(onClick = onDismiss) { Text(stringResource(R.string.fc_suggest_decline)) }
-                }
-            },
+            confirmButton = { Button(onClick = onApply) { Text(stringResource(R.string.fc_suggest_apply)) } },
+            dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.fc_suggest_decline)) } },
         )
 
         is TruckSuggestion.Multiple -> AlertDialog(
@@ -64,9 +67,6 @@ fun SuggestionDialog(
             title = { Text(stringResource(R.string.fc_suggest_title)) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    if (suggestion.afterFailure) {
-                        Text(stringResource(R.string.fc_suggest_failed), color = MaterialTheme.colorScheme.error)
-                    }
                     Text(
                         stringResource(
                             R.string.fc_suggest_multi_intro,
@@ -90,9 +90,7 @@ fun SuggestionDialog(
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.padding(top = 8.dp),
                         )
-                        if (size.widthMm > TruckLimits.REFRIGERATED_WIDTH_MM) {
-                            Text(stringResource(R.string.fc_refrigerated_note), style = MaterialTheme.typography.bodySmall)
-                        }
+                        if (size.widthMm > 2550) Text(stringResource(R.string.fc_refrigerated_note), color = MaterialTheme.colorScheme.tertiary)
                         truck.items.forEach { assigned ->
                             Text("• " + cargoTitle(ctx, assigned.item.copy(quantity = assigned.quantity)))
                         }
@@ -101,12 +99,7 @@ fun SuggestionDialog(
                     }
                 }
             },
-            confirmButton = {
-                Column {
-                    TextButton(onClick = onSave) { Text(stringResource(R.string.fc_save_all_as_orders)) }
-                    TextButton(onClick = onDismiss) { Text(stringResource(R.string.fc_ok)) }
-                }
-            },
+            confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.fc_ok)) } },
         )
 
         is TruckSuggestion.AxleAlternatives -> AlertDialog(
@@ -122,24 +115,14 @@ fun SuggestionDialog(
                         truckSpecLines(ctx, truck).forEach { Text("• $it") }
                         truck.axles.forEachIndexed { axleIndex, axle ->
                             Text(
-                                stringResource(
-                                    R.string.fc_axle_alternative_line,
-                                    axleIndex + 1,
-                                    formatKg(axle.maxLoadKg),
-                                    axle.wheelsPerSide * 2,
-                                ),
+                                stringResource(R.string.fc_axle_alternative_line, axleIndex + 1, formatKg(axle.maxLoadKg), axle.wheelsPerSide * 2),
                                 style = MaterialTheme.typography.bodySmall,
                             )
                         }
                     }
                 }
             },
-            confirmButton = {
-                Column {
-                    TextButton(onClick = onSave) { Text(stringResource(R.string.fc_save_all_as_orders)) }
-                    TextButton(onClick = onDismiss) { Text(stringResource(R.string.fc_ok)) }
-                }
-            },
+            confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.fc_ok)) } },
         )
 
         is TruckSuggestion.Impossible -> AlertDialog(

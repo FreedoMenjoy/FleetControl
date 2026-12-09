@@ -5,6 +5,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
@@ -22,21 +23,6 @@ import com.fleetcontrol.app.ui.render.SceneStyle
 import com.fleetcontrol.app.ui.render.drawTruckScene
 import com.fleetcontrol.app.ui.theme.LocalColorBlindMode
 
-class TruckCameraState {
-    var yaw by mutableFloatStateOf(0f)
-    var pitch by mutableFloatStateOf(0.16f)
-    var zoom by mutableFloatStateOf(1f)
-
-    fun reset() {
-        yaw = 0f
-        pitch = 0.16f
-        zoom = 1f
-    }
-}
-
-@Composable
-fun rememberTruckCameraState(): TruckCameraState = remember { TruckCameraState() }
-
 @Composable
 fun TruckView(
     truck: Truck,
@@ -46,10 +32,19 @@ fun TruckView(
     showBody: Boolean,
     selectedIndex: Int?,
     onPalletTap: (Int?) -> Unit,
-    cameraState: TruckCameraState,
     modifier: Modifier = Modifier,
+    resetKey: Int = 0,
 ) {
+    var yaw by remember { mutableFloatStateOf(-0.7f) }
+    var pitch by remember { mutableFloatStateOf(0.5f) }
+    var zoom by remember { mutableFloatStateOf(1f) }
     val hits = remember { HitRegions() }
+
+    LaunchedEffect(resetKey) {
+        yaw = -0.7f
+        pitch = 0.5f
+        zoom = 1f
+    }
 
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val style = (if (dark) SceneStyle.Dark else SceneStyle.Light).forColorBlind(LocalColorBlindMode.current)
@@ -62,14 +57,14 @@ fun TruckView(
             }
             .pointerInput(Unit) {
                 detectTransformGestures { _, pan, gestureZoom, _ ->
-                    cameraState.yaw += pan.x * 0.01f
-                    cameraState.pitch = (cameraState.pitch + pan.y * 0.01f).coerceIn(0.05f, 1.5f)
-                    cameraState.zoom = (cameraState.zoom * gestureZoom).coerceIn(0.4f, 10f)
+                    yaw += pan.x * 0.01f
+                    pitch = (pitch + pan.y * 0.01f).coerceIn(0.05f, 1.5f)
+                    zoom = (zoom * gestureZoom).coerceIn(0.4f, 10f)
                 }
             },
     ) {
         drawTruckScene(
-            truck, placed, colorFor, axles, cameraState.yaw, cameraState.pitch, cameraState.zoom, style,
+            truck, placed, colorFor, axles, yaw, pitch, zoom, style,
             autoFit = false, showBody = showBody, selectedIndex = selectedIndex, hits = hits,
         )
     }
