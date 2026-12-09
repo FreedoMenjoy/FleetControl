@@ -22,7 +22,6 @@ fun TruckSpec(truck: Truck) {
     val ctx = LocalContext.current
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         truckSpecLines(ctx, truck).forEach { Text(it) }
-        Text(stringResource(R.string.fc_cabin_spec, truck.cabinLengthMm / 1000.0, truck.cabinGapMm / 1000.0), style = MaterialTheme.typography.bodySmall)
 
         val axles = truck.axles
         if (axles.isEmpty()) {
