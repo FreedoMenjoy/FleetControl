@@ -55,6 +55,8 @@ import com.fleetcontrol.app.ui.screens.home.components.PalletBrief
 import com.fleetcontrol.app.ui.screens.home.components.PalletPanel
 import com.fleetcontrol.app.ui.screens.home.components.ResultPanel
 import com.fleetcontrol.app.ui.screens.home.components.SuggestionDialog
+import com.fleetcontrol.app.ui.screens.home.components.SaveSuggestedOrdersDialog
+import com.fleetcontrol.app.domain.placement.TruckSuggestion
 import com.fleetcontrol.app.ui.screens.home.components.TruckPanel
 import com.fleetcontrol.app.ui.render.cargoColor
 import com.fleetcontrol.app.ui.render.defaultAxleDraws
@@ -75,6 +77,7 @@ fun HomeScreen(viewModel: HomeViewModel = viewModel(factory = AppViewModelProvid
     val defaultOrderName = remember(orderPrefix) { OrderNaming.defaultName(orderPrefix) }
     val exporter = rememberOrderExporter { viewModel.showNotice(it) }
     var saveDialogOpen by remember { mutableStateOf(false) }
+    var saveSuggestedDialogOpen by remember { mutableStateOf(false) }
     var exportDialogOpen by remember { mutableStateOf(false) }
     var showBody by rememberSaveable { mutableStateOf(true) }
     var hintOpen by remember { mutableStateOf(false) }
@@ -288,8 +291,27 @@ fun HomeScreen(viewModel: HomeViewModel = viewModel(factory = AppViewModelProvid
         SuggestionDialog(
             suggestion = suggestion,
             onApply = viewModel::acceptSuggestion,
+            onSave = { saveSuggestedDialogOpen = true },
             onDismiss = viewModel::dismissSuggestion,
         )
+        if (saveSuggestedDialogOpen) {
+            val count = when (val result = suggestion.result) {
+                is TruckSuggestion.Single -> 1
+                is TruckSuggestion.Multiple -> result.trucks.size
+                is TruckSuggestion.AxleAlternatives -> result.trucks.size
+                is TruckSuggestion.Impossible -> 0
+            }
+            val defaults = (1..count).map { OrderNaming.defaultTruckName(orderPrefix, it) }
+            SaveSuggestedOrdersDialog(
+                count = count,
+                defaultNames = defaults,
+                onSave = { names ->
+                    viewModel.saveSuggestionOrders(names, orderPrefix)
+                    saveSuggestedDialogOpen = false
+                },
+                onDismiss = { saveSuggestedDialogOpen = false },
+            )
+        }
     }
 
     if (saveDialogOpen) {

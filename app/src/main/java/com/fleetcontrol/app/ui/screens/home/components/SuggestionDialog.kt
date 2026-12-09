@@ -30,6 +30,7 @@ import com.fleetcontrol.app.ui.screens.home.Suggestion
 fun SuggestionDialog(
     suggestion: Suggestion,
     onApply: () -> Unit,
+    onSave: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     val ctx = LocalContext.current
@@ -49,8 +50,13 @@ fun SuggestionDialog(
                     Text(stringResource(R.string.fc_suggest_note), style = MaterialTheme.typography.bodySmall)
                 }
             },
-            confirmButton = { Button(onClick = onApply) { Text(stringResource(R.string.fc_suggest_apply)) } },
-            dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.fc_suggest_decline)) } },
+            confirmButton = {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Button(onClick = onApply) { Text(stringResource(R.string.fc_suggest_apply)) }
+                    TextButton(onClick = onSave) { Text(stringResource(R.string.fc_save_as_order)) }
+                    TextButton(onClick = onDismiss) { Text(stringResource(R.string.fc_suggest_decline)) }
+                }
+            },
         )
 
         is TruckSuggestion.Multiple -> AlertDialog(
@@ -95,7 +101,45 @@ fun SuggestionDialog(
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.fc_ok)) } },
+            confirmButton = {
+                Column {
+                    TextButton(onClick = onSave) { Text(stringResource(R.string.fc_save_all_as_orders)) }
+                    TextButton(onClick = onDismiss) { Text(stringResource(R.string.fc_ok)) }
+                }
+            },
+        )
+
+        is TruckSuggestion.AxleAlternatives -> AlertDialog(
+            onDismissRequest = onDismiss,
+            title = {
+                Text(stringResource(if (result.hasTwoSafeOptions) R.string.fc_axle_alternatives_title else R.string.fc_axle_alternatives_closest_title))
+            },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(if (result.hasTwoSafeOptions) R.string.fc_axle_alternatives_intro else R.string.fc_axle_alternatives_closest_intro))
+                    result.trucks.forEachIndexed { index, truck ->
+                        Text(stringResource(R.string.fc_suggest_truck_number, index + 1), fontWeight = FontWeight.Bold)
+                        truckSpecLines(ctx, truck).forEach { Text("• $it") }
+                        truck.axles.forEachIndexed { axleIndex, axle ->
+                            Text(
+                                stringResource(
+                                    R.string.fc_axle_alternative_line,
+                                    axleIndex + 1,
+                                    formatKg(axle.maxLoadKg),
+                                    axle.wheelsPerSide * 2,
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                Column {
+                    TextButton(onClick = onSave) { Text(stringResource(R.string.fc_save_all_as_orders)) }
+                    TextButton(onClick = onDismiss) { Text(stringResource(R.string.fc_ok)) }
+                }
+            },
         )
 
         is TruckSuggestion.Impossible -> AlertDialog(

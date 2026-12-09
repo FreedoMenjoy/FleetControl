@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">FleetControl</string>
     <string name="fc_ok">OK</string>
@@ -237,4 +237,4 @@
     <string name="fc_import_invalid_values">The file contains values outside the allowed limits</string>
     <string name="fc_cabin_spec">Cab: %1$.2f m В· gap to body: %2$.2f m</string>\n    <string name="fc_help_gap_label">Gap</string>\n    <string name="fc_help_body_start_label">Body front</string>\n    <string name="fc_frequently_used">Frequently used</string>
     <string name="fc_help_diagram_description">Truck diagram showing cab length, cab-to-body gap and distances from the body front wall to axle centres</string>
-</resources>
+    <string name="fc_save_suggested_title">Save trucks as separate orders</string>\n    <string name="fc_save_suggested_name">Order for truck %1$d</string>\n    <string name="fc_save_suggested_default">Default: %1$s</string>\n    <string name="fc_save_as_order">Save as an order</string>\n    <string name="fc_save_all_as_orders">Save all as separate orders</string>\n    <string name="fc_msg_orders_saved">Saved %1$d orders to Saved</string>\n    <string name="fc_axle_alternatives_title">Alternative vehicles without axle overload</string>\n    <string name="fc_axle_alternatives_intro">The selected vehicle overloads its axles. These two ready-made vehicles have axle configurations that best match the current cargo. Check the vehicle documents before use.</string>\n    <string name="fc_suggest_truck_number">Option %1$d</string>\n    <string name="fc_axle_alternative_line">Axle %1$d: permissible load %2$s kg, %3$d tyres</string>\n    <string name="fc_axle_alternatives_closest_title">Closest axle-load alternatives</string>\n    <string name="fc_axle_alternatives_closest_intro">No ready-made vehicle was found that carries the entire cargo without axle overload. These are the two closest options by axle load; the result may still include an overload or unplaced cargo. Check vehicle documents and review the arrangement.</string>\n</resources>
