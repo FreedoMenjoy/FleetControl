@@ -188,11 +188,24 @@ class HomeViewModel(
             val result = withContext(Dispatchers.Default) { placePallets(snapshot.truck, snapshot.cargo, mode) }
             _state.update { it.copy(result = result, isPlacing = false) }
             val failed = PlacementWarning.SOME_NOT_PLACED in result.warnings || PlacementWarning.OVER_CAPACITY in result.warnings
-            if (failed) runSuggestion(afterFailure = true)
+            when {
+                mode == PlacementMode.AXLE_SAFE && result.hasOverload && result.notPlacedCount == 0 ->
+                    runAxleSuggestion()
+                failed -> runSuggestion(afterFailure = true)
+            }
         }
     }
 
     fun suggestTruck() = runSuggestion(afterFailure = false)
+
+    private fun runAxleSuggestion() {
+        val cargo = _state.value.cargo
+        _state.update { it.copy(isSuggesting = true) }
+        viewModelScope.launch {
+            val result = withContext(Dispatchers.Default) { TruckPicker.suggestAxleAlternatives(cargo) }
+            _state.update { it.copy(isSuggesting = false, suggestion = Suggestion(result, true)) }
+        }
+    }
 
     private fun runSuggestion(afterFailure: Boolean) {
         val cargo = _state.value.cargo
@@ -204,6 +217,40 @@ class HomeViewModel(
         viewModelScope.launch {
             val result = withContext(Dispatchers.Default) { TruckPicker.suggest(cargo) }
             _state.update { it.copy(isSuggesting = false, suggestion = Suggestion(result, afterFailure)) }
+        }
+    }
+
+    fun saveSuggestionOrders(names: List<String>, prefix: String) {
+        val suggestion = _state.value.suggestion ?: return
+        val assignments = when (val result = suggestion.result) {
+            is TruckSuggestion.Single -> listOf(
+                com.fleetcontrol.app.domain.placement.TruckAssignment(
+                    result.size, _state.value.cargo.map { com.fleetcontrol.app.domain.placement.AssignedItem(it, it.quantity) },
+                ),
+            )
+            is TruckSuggestion.Multiple -> result.trucks
+            is TruckSuggestion.AxleAlternatives -> result.trucks.map { truck ->
+                com.fleetcontrol.app.domain.placement.TruckAssignment(
+                    com.fleetcontrol.app.domain.placement.TruckSize(truck.lengthMm, truck.widthMm, truck.heightMm, truck.maxLoadKg),
+                    _state.value.cargo.map { com.fleetcontrol.app.domain.placement.AssignedItem(it, it.quantity) },
+                    truck = truck,
+                )
+            }
+            is TruckSuggestion.Impossible -> emptyList()
+        }
+        if (assignments.isEmpty()) return
+        viewModelScope.launch {
+            runCatching {
+                assignments.forEachIndexed { index, assignment ->
+                    val cargoPart = assignment.items.map { it.item.copy(quantity = it.quantity) }
+                    val name = names.getOrNull(index)?.trim().takeUnless { it.isNullOrEmpty() }
+                        ?: OrderNaming.defaultTruckName(prefix, index + 1)
+                    saveOrder(name, assignment.truck ?: assignment.size.toTruck(), cargoPart, null, prefix)
+                }
+            }.onSuccess {
+                showNotice(uiText(R.string.fc_msg_orders_saved, assignments.size))
+                dismissSuggestion()
+            }.onFailure { showNotice(it.toUiText(), isError = true) }
         }
     }
 
