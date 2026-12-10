@@ -42,6 +42,14 @@ class StackingFormState(initial: StackingRule? = null, initialOnTop: Boolean = f
         canBeOnTop = onTop
     }
 
+    fun reset() {
+        stackable = false
+        topLoad = "1000"
+        maxTiers = "3"
+        canBeOnTop = false
+        submitted = false
+    }
+
     fun topLoadIssue(rules: PalletRules): FieldIssue? = if (stackable) rules.weight.check(topLoad) else null
 
     fun tiersIssue(rules: PalletRules): FieldIssue? = if (stackable) rules.tiers.check(maxTiers) else null

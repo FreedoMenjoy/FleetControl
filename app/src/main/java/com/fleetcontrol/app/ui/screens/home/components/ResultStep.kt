@@ -31,7 +31,6 @@ import com.fleetcontrol.app.ui.components.FcButtonStyle
 import com.fleetcontrol.app.ui.components.FcCard
 import com.fleetcontrol.app.ui.components.FcCardHead
 import com.fleetcontrol.app.ui.components.FcCargoItem
-import com.fleetcontrol.app.ui.components.FcSegmented
 import com.fleetcontrol.app.ui.components.FcStatTile
 import com.fleetcontrol.app.ui.icons.FcIcons
 import com.fleetcontrol.app.ui.theme.FcTheme
@@ -46,7 +45,6 @@ fun ResultStep(
     isPlacing: Boolean,
     isSuggesting: Boolean,
     mode: Int,
-    onModeChange: (Int) -> Unit,
     colorFor: (index: Int) -> Color,
     onAddCargo: () -> Unit,
     onRemove: (CargoItem) -> Unit,
@@ -60,15 +58,10 @@ fun ResultStep(
     val locale = LocalAppLocale.current
 
     val totalPallets = cargo.sumOf { it.quantity }
-    val hasProblem = result != null && (
-        result.notPlacedCount > 0 || result.hasOverload ||
-            result.warnings.any { it != PlacementWarning.NO_AXLE_DATA }
-        )
-
     if (result != null && result.notPlacedCount > 0) {
         val reasons = result.warnings
             .filter { it != PlacementWarning.SOME_NOT_PLACED && it != PlacementWarning.NO_AXLE_DATA }
-            .joinToString(" ") { ctx.getString(it.textRes()) + "." }
+            .joinToString(" ") { ctx.getString(it.textRes()) }
         val hint = stringResource(R.string.fc_banner_hint)
         FcBanner(
             type = FcBannerType.Error,
@@ -147,16 +140,6 @@ fun ResultStep(
         FcCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.fc_result_how_title), style = FcType.titleS, color = c.textPrimary)
-                if (hasProblem) {
-                    FcSegmented(
-                        options = listOf(
-                            stringResource(R.string.fc_mode_seg_compact),
-                            stringResource(R.string.fc_mode_seg_axle),
-                        ),
-                        selectedIndex = mode,
-                        onSelect = onModeChange,
-                    )
-                }
                 if (result.axleLoads.isEmpty() || PlacementWarning.NO_AXLE_DATA in result.warnings) {
                     Text(stringResource(R.string.fc_warn_no_axles), style = FcType.bodyS, color = c.textSecondary)
                 } else {
@@ -178,14 +161,13 @@ fun ResultStep(
         }
     }
 
-    val applyMode = mode
     FcButton(
         text = when {
             isPlacing -> stringResource(R.string.fc_placing)
-            applyMode == 1 -> stringResource(R.string.fc_place_axle_safe)
+            mode == 1 -> stringResource(R.string.fc_place_axle_safe)
             else -> stringResource(R.string.fc_place_compact)
         },
-        onClick = { onPlace(applyMode) },
+        onClick = { onPlace(mode) },
         enabled = cargo.isNotEmpty(),
         loading = isPlacing,
         icon = FcIcons.Wand,

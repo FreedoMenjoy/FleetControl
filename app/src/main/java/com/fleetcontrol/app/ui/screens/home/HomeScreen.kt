@@ -15,7 +15,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -35,7 +34,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fleetcontrol.app.R
 import com.fleetcontrol.app.domain.model.CargoItem
+import com.fleetcontrol.app.domain.model.AxleLimits
 import com.fleetcontrol.app.domain.model.Truck
+import com.fleetcontrol.app.domain.model.TruckPresets
 import com.fleetcontrol.app.domain.placement.TruckSuggestion
 import com.fleetcontrol.app.domain.util.OrderNaming
 import com.fleetcontrol.app.ui.common.formatKg
@@ -47,7 +48,6 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import com.fleetcontrol.app.ui.AppViewModelProvider
 import com.fleetcontrol.app.ui.common.LocalAppLocale
-import com.fleetcontrol.app.ui.common.asString
 import com.fleetcontrol.app.ui.common.Notice
 import com.fleetcontrol.app.ui.common.cargoTitle
 import com.fleetcontrol.app.ui.common.ExportFormat
@@ -60,6 +60,7 @@ import com.fleetcontrol.app.ui.components.SideNotice
 import com.fleetcontrol.app.ui.components.FcSegmented
 import com.fleetcontrol.app.ui.components.FcNameSheet
 import com.fleetcontrol.app.ui.components.FcPalletInfoCard
+import com.fleetcontrol.app.ui.components.forms.AxleDraft
 import com.fleetcontrol.app.ui.components.forms.TruckFormState
 import com.fleetcontrol.app.ui.icons.FcIcons
 import com.fleetcontrol.app.ui.render.cargoColor
@@ -78,7 +79,6 @@ import com.fleetcontrol.app.ui.screens.home.components.SaveSuggestedOrdersDialog
 import com.fleetcontrol.app.ui.screens.home.components.TruckPickerSheet
 import com.fleetcontrol.app.ui.screens.home.components.TruckStep
 import com.fleetcontrol.app.ui.theme.FcTheme
-import com.fleetcontrol.app.ui.theme.FcType
 import com.fleetcontrol.app.ui.theme.LocalColorBlindMode
 
 @Composable
@@ -95,9 +95,10 @@ fun HomeScreen(viewModel: HomeViewModel = viewModel(factory = AppViewModelProvid
     val exporter = rememberOrderExporter { viewModel.showNotice(it) }
 
     var step by rememberSaveable { mutableIntStateOf(0) }
+    val scrollState = rememberScrollState()
+    LaunchedEffect(step) { scrollState.scrollTo(0) }
     var saveDialogOpen by remember { mutableStateOf(false) }
     var suggestionSaveOpen by remember { mutableStateOf(false) }
-    var exportMenuOpen by remember { mutableStateOf(false) }
     var showBody by rememberSaveable { mutableStateOf(true) }
     var selectedIndex by remember { mutableStateOf<Int?>(null) }
     var pickerOpen by remember { mutableStateOf(false) }
@@ -138,6 +139,10 @@ fun HomeScreen(viewModel: HomeViewModel = viewModel(factory = AppViewModelProvid
 
     fun applyTruck(): Boolean {
         if (!edited && !state.isCustomTruck) return true
+        if (!form.isValid()) {
+            viewModel.showNotice(com.fleetcontrol.app.ui.common.uiText(R.string.fc_err_check_values), isError = true)
+            return false
+        }
         return runCatching { form.build() }.fold(
             onSuccess = { viewModel.applyCustomTruck(it); true },
             onFailure = { viewModel.showNotice(it.toUiText(), isError = true); false },
@@ -149,6 +154,10 @@ fun HomeScreen(viewModel: HomeViewModel = viewModel(factory = AppViewModelProvid
     }
 
     fun goToResult() {
+        if (!cargoForm.isValid()) {
+            viewModel.showNotice(com.fleetcontrol.app.ui.common.uiText(R.string.fc_err_check_values), isError = true)
+            return
+        }
         if (state.cargo.isNotEmpty()) {
             val applied = mode
             lastAppliedMode = applied
@@ -179,7 +188,7 @@ fun HomeScreen(viewModel: HomeViewModel = viewModel(factory = AppViewModelProvid
         Column(
             Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scrollState)
                 .imePadding(),
         ) {
             HomeViewport(
@@ -193,7 +202,23 @@ fun HomeScreen(viewModel: HomeViewModel = viewModel(factory = AppViewModelProvid
                 onPalletTap = { selectedIndex = it },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(296.dp),
+                    .height(200.dp),
+                selectedPalletInfo = {
+                    if (selectedPallet != null && selectedItem != null) {
+                        FcPalletInfoCard(
+                            color = colorFor(selectedItem.id),
+                            title = cargoTitle(ctx, selectedItem),
+                            meta = ctx.getString(
+                                R.string.fc_cargo_details,
+                                selectedPallet.lengthMm, selectedPallet.widthMm, selectedPallet.heightMm,
+                                formatKg(selectedPallet.weightKg),
+                            ),
+                            tier = selectedPallet.tier + 1,
+                            distanceText = formatMeters(selectedPallet.xMm, locale),
+                            onClose = { selectedIndex = null },
+                        )
+                    }
+                },
             )
 
             Surface(
@@ -231,9 +256,12 @@ fun HomeScreen(viewModel: HomeViewModel = viewModel(factory = AppViewModelProvid
                         ),
                         selectedIndex = step,
                         onSelect = { target ->
-
                             if (step == 0 && target != 0 && !applyTruck()) return@FcSegmented
-                            step = target
+                            if (target == 2 && step != 2) {
+                                goToResult()
+                            } else {
+                                step = target
+                            }
                         },
                         numbered = true,
                     )
@@ -250,22 +278,26 @@ fun HomeScreen(viewModel: HomeViewModel = viewModel(factory = AppViewModelProvid
                                 if (!edited && !state.isCustomTruck) viewModel.copyTruckToCustom() else edited = true
                             },
                             onAllTrucks = { pickerOpen = true },
-                            onToCargo = { if (applyTruck()) step = 1 },
+                            onToCargo = {
+                                val fallbackTruck = TruckPresets.all.first { it.name == "Грузовик 5 т" }
+                                viewModel.selectTruck(fallbackTruck)
+                                edited = false
+                                step = 1
+                            },
                             onSaveTemplate = {
                                 runCatching { form.build() }
                                     .onSuccess { pendingTemplateTruck = it }
                                     .onFailure { viewModel.showNotice(it.toUiText(), isError = true) }
                             },
                             onAxleHelp = { axleHelpOpen = true },
-                            onApplyBody = {
-                                runCatching { form.buildBody(state.truck) }
-                                    .onSuccess { skipNextFormRefresh = it != state.truck || !state.isCustomTruck; viewModel.applyCustomTruck(it) }
-                                    .onFailure { viewModel.showNotice(it.toUiText(), isError = true) }
-                            },
-                            onApplyCabin = {
-                                runCatching { form.buildCabin(state.truck) }
-                                    .onSuccess { skipNextFormRefresh = it != state.truck || !state.isCustomTruck; viewModel.applyCustomTruck(it) }
-                                    .onFailure { viewModel.showNotice(it.toUiText(), isError = true) }
+                            onApplyTruck = {
+                                if (form.isValid()) {
+                                    runCatching { form.build() }
+                                        .onSuccess { skipNextFormRefresh = it != state.truck || !state.isCustomTruck; viewModel.applyCustomTruck(it) }
+                                        .onFailure { viewModel.showNotice(it.toUiText(), isError = true) }
+                                } else {
+                                    viewModel.showNotice(com.fleetcontrol.app.ui.common.uiText(R.string.fc_err_check_values), isError = true)
+                                }
                             },
                         )
 
@@ -288,7 +320,6 @@ fun HomeScreen(viewModel: HomeViewModel = viewModel(factory = AppViewModelProvid
                             isPlacing = state.isPlacing,
                             isSuggesting = state.isSuggesting,
                             mode = mode,
-                            onModeChange = { mode = it },
                             colorFor = { cargoColor(it, colorBlind) },
                             onAddCargo = { step = 1 },
                             onRemove = { item ->
@@ -325,190 +356,219 @@ fun HomeScreen(viewModel: HomeViewModel = viewModel(factory = AppViewModelProvid
                     )
                     .padding(start = 16.dp, end = 16.dp, top = 28.dp, bottom = 12.dp),
             ) {
-                if (step == 0) {
-                    FcButton(
-                        text = stringResource(R.string.fc_home_next_cargo),
-                        onClick = { if (applyTruck()) step = 1 },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                } else {
-                    val qty = cargoForm.quantity.trim().toIntOrNull()
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        FcButton(
-                            text = stringResource(R.string.fc_cargo_to_result),
-                            onClick = { goToResult() },
-                            style = FcButtonStyle.Tonal,
-                            enabled = state.cargo.isNotEmpty() && !state.isPlacing,
-                            loading = state.isPlacing,
-                            modifier = Modifier.weight(1f),
-                        )
-                        FcButton(
-                            text = if (qty != null && qty > 0) {
-                                stringResource(R.string.fc_cargo_add_n, qty)
-                            } else {
-                                stringResource(R.string.fc_cargo_add)
-                            },
-                            onClick = {
-                                runCatching { cargoForm.buildItem() }
-                                    .onSuccess { item ->
-                                        viewModel.addCargo(item)
-                                        viewModel.showNotice(
-                                            com.fleetcontrol.app.ui.common.uiText(
-                                                R.string.fc_cargo_added_confirmation,
-                                                item.quantity,
-                                            ),
-                                        )
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (step == 0 && form.axleRows.isNotEmpty()) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FcButton(
+                                text = stringResource(R.string.fc_axle_add),
+                                onClick = {
+                                    if (form.axleRows.size < AxleLimits.MAX_AXLES) {
+                                        form.axleRows.add(AxleDraft())
+                                        edited = true
                                     }
-                                    .onFailure { viewModel.showNotice(it.toUiText(), isError = true) }
-                            },
-                            icon = FcIcons.Plus,
-                            modifier = Modifier.weight(1f),
+                                },
+                                style = FcButtonStyle.Tonal,
+                                icon = FcIcons.Plus,
+                                enabled = form.axleRows.size < AxleLimits.MAX_AXLES,
+                                modifier = Modifier.weight(1f),
+                            )
+                            FcButton(
+                                text = stringResource(R.string.fc_home_axles_clear),
+                                onClick = {
+                                    form.axleRows.clear()
+                                    edited = true
+                                },
+                                style = FcButtonStyle.Outline,
+                            )
+                        }
+                    }
+                    if (step == 0) {
+                        FcButton(
+                            text = stringResource(R.string.fc_home_next_cargo),
+                            onClick = { if (applyTruck()) step = 1 },
+                            modifier = Modifier.fillMaxWidth(),
                         )
+                    } else {
+                        val qty = cargoForm.quantity.trim().toIntOrNull()
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            FcButton(
+                                text = stringResource(R.string.fc_cargo_to_result),
+                                onClick = { goToResult() },
+                                style = FcButtonStyle.Tonal,
+                                enabled = state.cargo.isNotEmpty() && !state.isPlacing,
+                                loading = state.isPlacing,
+                                modifier = Modifier.weight(1f),
+                            )
+                            FcButton(
+                                text = if (qty != null && qty > 0) {
+                                    stringResource(R.string.fc_cargo_add_n, qty)
+                                } else {
+                                    stringResource(R.string.fc_cargo_add)
+                                },
+                                onClick = {
+                                    runCatching { cargoForm.buildItem() }
+                                        .onSuccess { item ->
+                                            viewModel.addCargo(item)
+                                            viewModel.showNotice(
+                                                com.fleetcontrol.app.ui.common.uiText(
+                                                    R.string.fc_cargo_added_confirmation,
+                                                    item.quantity,
+                                                ),
+                                            )
+                                        }
+                                        .onFailure { viewModel.showNotice(it.toUiText(), isError = true) }
+                                },
+                                icon = FcIcons.Plus,
+                                modifier = Modifier.weight(1f),
+                                wrapText = true,
+                            )
+                        }
                     }
                 }
             }
         }
-    }
 
-    if (step == 2) {
-        removedItem?.let { item ->
-            Box(Modifier.fillMaxSize()) {
-                FcSnackbar(
-                    message = stringResource(R.string.fc_snack_removed, cargoTitle(LocalContext.current, item)),
-                    action = stringResource(R.string.fc_snack_undo),
-                    onAction = {
-                        viewModel.addCargo(item)
-                        removedItem = null
-                        placeByMode(lastAppliedMode)
-                    },
-                    onTimeout = { removedItem = null },
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
-                )
+        if (step == 2) {
+            removedItem?.let { item ->
+                Box(Modifier.fillMaxSize()) {
+                    FcSnackbar(
+                        message = stringResource(R.string.fc_snack_removed, cargoTitle(LocalContext.current, item)),
+                        action = stringResource(R.string.fc_snack_undo),
+                        onAction = {
+                            viewModel.addCargo(item)
+                            removedItem = null
+                            placeByMode(lastAppliedMode)
+                        },
+                        onTimeout = { removedItem = null },
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
+                    )
+                }
             }
         }
-    }
 
-    if (pickerOpen) {
-        TruckPickerSheet(
-            currentTruck = state.truck,
-            currentIsCustom = state.isCustomTruck || edited,
-            templates = truckTemplates,
-            onSelect = { truck, fromTemplate ->
-                if (fromTemplate) viewModel.applyCustomTruck(truck) else viewModel.selectTruck(truck)
-            },
-            onEditAsCustom = { truck ->
-                viewModel.selectTruck(truck)
-                viewModel.copyTruckToCustom()
-            },
-            onDismiss = { pickerOpen = false },
-        )
-    }
-
-    if (axleHelpOpen) AxleHelpSheet(onDismiss = { axleHelpOpen = false })
-
-    pendingTemplateTruck?.let { built ->
-        FcNameSheet(
-            title = stringResource(R.string.fc_template_name_title),
-            label = stringResource(R.string.fc_sheet_order_name),
-            initial = "",
-            placeholder = "$templatePrefix N",
-            allowBlank = true,
-            onSave = { name ->
-                viewModel.saveTruckAsTemplate(name, built, templatePrefix)
-                pendingTemplateTruck = null
-            },
-            onDismiss = { pendingTemplateTruck = null },
-        )
-    }
-
-    pendingPalletTemplate?.let { p ->
-        FcNameSheet(
-            title = stringResource(R.string.fc_template_name_title),
-            label = stringResource(R.string.fc_sheet_order_name),
-            initial = "",
-            placeholder = "$templatePrefix N",
-            allowBlank = true,
-            onSave = { name ->
-                viewModel.savePalletAsTemplate(
-                    name, p.lengthMm, p.widthMm, p.heightMm, p.weightKg, p.stacking, p.canBePlacedOnTop, templatePrefix,
-                )
-                pendingPalletTemplate = null
-            },
-            onDismiss = { pendingPalletTemplate = null },
-        )
-    }
-
-    state.suggestion?.let { suggestion ->
-        SuggestionSheet(
-            suggestion = suggestion,
-            onApply = viewModel::acceptSuggestion,
-            onSaveOrders = { suggestionSaveOpen = true },
-            onDismiss = viewModel::dismissSuggestion,
-        )
-    }
-
-    if (exportOpen) {
-        val total = state.cargo.sumOf { it.quantity }
-        val truckName = state.truck.name?.takeIf { it.isNotBlank() }?.let { truckDisplayName(ctx, it) + ", " }.orEmpty()
-        ExportSheet(
-            title = orderDateName() + ", " + palletsText(total),
-            subtitle = truckName + truckDims(state.truck),
-            onSave = { format ->
-                val order = viewModel.currentOrder(orderDateName())
-                if (format == 0) exporter.save(order, ExportFormat.PDF) else exporter.save(order, ExportFormat.JSON)
-            },
-            onShare = { format ->
-                val order = viewModel.currentOrder(orderDateName())
-                if (format == 0) exporter.share(order, ExportFormat.PDF) else exporter.share(order, ExportFormat.JSON)
-            },
-            onDismiss = { exportOpen = false },
-        )
-    }
-
-    if (suggestionSaveOpen) {
-        val suggestedCount = when (val result = state.suggestion?.result) {
-            is TruckSuggestion.Single -> 1
-            is TruckSuggestion.Multiple -> result.trucks.size
-            is TruckSuggestion.AxleAlternatives -> result.trucks.size
-            is TruckSuggestion.Impossible, null -> 0
-        }
-        if (suggestedCount > 0) {
-            val defaults = remember(suggestedCount, orderPrefix) {
-                (1..suggestedCount).map { OrderNaming.defaultTruckName(orderPrefix, it) }
-            }
-            SaveSuggestedOrdersDialog(
-                count = suggestedCount,
-                defaultNames = defaults,
-                onSave = { names ->
-                    viewModel.saveSuggestionOrders(names, orderPrefix)
-                    suggestionSaveOpen = false
+        if (pickerOpen) {
+            TruckPickerSheet(
+                currentTruck = state.truck,
+                currentIsCustom = state.isCustomTruck || edited,
+                templates = truckTemplates,
+                onSelect = { truck, fromTemplate ->
+                    if (fromTemplate) viewModel.applyCustomTruck(truck) else viewModel.selectTruck(truck)
                 },
-                onDismiss = { suggestionSaveOpen = false },
+                onEditAsCustom = { truck ->
+                    viewModel.selectTruck(truck)
+                    viewModel.copyTruckToCustom()
+                },
+                onDismiss = { pickerOpen = false },
             )
         }
-    }
 
-    if (saveDialogOpen) {
-        SaveOrdersSheet(
-            title = stringResource(R.string.fc_order_name_title),
-            intro = stringResource(R.string.fc_sheet_save_order_intro),
-            entries = listOf(
-                SaveOrderEntry(
-                    label = stringResource(R.string.fc_sheet_order_name),
-                    helper = stringResource(
-                        R.string.fc_sheet_order_helper_single,
-                        truckDims(state.truck), palletsText(state.cargo.sumOf { it.quantity }),
+        if (axleHelpOpen) AxleHelpSheet(onDismiss = { axleHelpOpen = false })
+
+        pendingTemplateTruck?.let { built ->
+            FcNameSheet(
+                title = stringResource(R.string.fc_template_name_title),
+                label = stringResource(R.string.fc_sheet_order_name),
+                initial = "",
+                placeholder = "$templatePrefix N",
+                allowBlank = true,
+                onSave = { name ->
+                    viewModel.saveTruckAsTemplate(name, built, templatePrefix)
+                    pendingTemplateTruck = null
+                },
+                onDismiss = { pendingTemplateTruck = null },
+            )
+        }
+
+        pendingPalletTemplate?.let { p ->
+            FcNameSheet(
+                title = stringResource(R.string.fc_template_name_title),
+                label = stringResource(R.string.fc_sheet_order_name),
+                initial = "",
+                placeholder = "$templatePrefix N",
+                allowBlank = true,
+                onSave = { name ->
+                    viewModel.savePalletAsTemplate(
+                        name, p.lengthMm, p.widthMm, p.heightMm, p.weightKg, p.stacking, p.canBePlacedOnTop, templatePrefix,
+                    )
+                    pendingPalletTemplate = null
+                },
+                onDismiss = { pendingPalletTemplate = null },
+            )
+        }
+
+        state.suggestion?.let { suggestion ->
+            SuggestionSheet(
+                suggestion = suggestion,
+                onApply = viewModel::acceptSuggestion,
+                onApplyAxleAlternative = viewModel::acceptAxleAlternative,
+                onSaveOrders = { suggestionSaveOpen = true },
+                onDismiss = viewModel::dismissSuggestion,
+            )
+        }
+
+        if (exportOpen) {
+            val total = state.cargo.sumOf { it.quantity }
+            val truckName = state.truck.name?.takeIf { it.isNotBlank() }?.let { truckDisplayName(ctx, it) + ", " }.orEmpty()
+            ExportSheet(
+                title = orderDateName() + ", " + palletsText(total),
+                subtitle = truckName + truckDims(state.truck),
+                onSave = { format ->
+                    val order = viewModel.currentOrder(orderDateName())
+                    if (format == 0) exporter.save(order, ExportFormat.PDF) else exporter.save(order, ExportFormat.JSON)
+                },
+                onShare = { format ->
+                    val order = viewModel.currentOrder(orderDateName())
+                    if (format == 0) exporter.share(order, ExportFormat.PDF) else exporter.share(order, ExportFormat.JSON)
+                },
+                onDismiss = { exportOpen = false },
+            )
+        }
+
+        if (suggestionSaveOpen) {
+            val suggestedCount = when (val result = state.suggestion?.result) {
+                is TruckSuggestion.Single -> 1
+                is TruckSuggestion.Multiple -> result.trucks.size
+                is TruckSuggestion.AxleAlternatives -> result.trucks.size
+                is TruckSuggestion.Impossible, null -> 0
+            }
+            if (suggestedCount > 0) {
+                val defaults = remember(suggestedCount, orderPrefix) {
+                    (1..suggestedCount).map { OrderNaming.defaultTruckName(orderPrefix, it) }
+                }
+                SaveSuggestedOrdersDialog(
+                    count = suggestedCount,
+                    defaultNames = defaults,
+                    onSave = { names ->
+                        viewModel.saveSuggestionOrders(names, orderPrefix)
+                        suggestionSaveOpen = false
+                    },
+                    onDismiss = { suggestionSaveOpen = false },
+                )
+            }
+        }
+
+        if (saveDialogOpen) {
+            SaveOrdersSheet(
+                title = stringResource(R.string.fc_order_name_title),
+                intro = stringResource(R.string.fc_sheet_save_order_intro),
+                entries = listOf(
+                    SaveOrderEntry(
+                        label = stringResource(R.string.fc_sheet_order_name),
+                        helper = stringResource(
+                            R.string.fc_sheet_order_helper_single,
+                            truckDims(state.truck), palletsText(state.cargo.sumOf { it.quantity }),
+                        ),
                     ),
                 ),
-            ),
-            placeholder = "$orderPrefix N",
-            onSave = { names ->
-                viewModel.saveCurrentOrder(names.firstOrNull().orEmpty(), orderPrefix)
-                saveDialogOpen = false
-            },
-            onDismiss = { saveDialogOpen = false },
-        )
+                placeholder = "$orderPrefix N",
+                onSave = { names ->
+                    viewModel.saveCurrentOrder(names.firstOrNull().orEmpty(), orderPrefix)
+                    saveDialogOpen = false
+                },
+                onDismiss = { saveDialogOpen = false },
+            )
+        }
     }
 }

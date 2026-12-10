@@ -24,12 +24,12 @@ import com.fleetcontrol.app.ui.screens.settings.SettingsScreen
 import com.fleetcontrol.app.ui.screens.templates.TemplatesScreen
 import com.fleetcontrol.app.ui.theme.FcTheme
 
-private val NavBarReserved = 92.dp
+private val NavBarReserved = 84.dp
 
 @Composable
 fun MainScreen() {
     var currentIndex by rememberSaveable { mutableIntStateOf(0) }
-    val screens = Screen.values()
+    val screens = Screen.entries
     val current = screens[currentIndex]
     val homeViewModel: HomeViewModel = viewModel(factory = AppViewModelProvider.Factory)
 

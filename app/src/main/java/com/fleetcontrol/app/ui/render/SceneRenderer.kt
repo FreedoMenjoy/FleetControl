@@ -13,6 +13,8 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import com.fleetcontrol.app.domain.model.PlacedCargo
 import com.fleetcontrol.app.domain.model.Truck
+import com.fleetcontrol.app.ui.theme.SceneColors
+import com.fleetcontrol.app.ui.theme.SceneStyle
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.hypot
@@ -66,53 +68,9 @@ class HitRegions {
     }
 }
 
-private val CargoPalette = listOf(
-    Color(0xFFE53935), Color(0xFF1E88E5), Color(0xFF43A047), Color(0xFFFB8C00),
-    Color(0xFF8E24AA), Color(0xFF00ACC1), Color(0xFFFDD835), Color(0xFF6D4C41),
-)
-
-private val ColorBlindPalette = listOf(
-    Color(0xFF0072B2), Color(0xFFE69F00), Color(0xFF009E73), Color(0xFFCC79A7),
-    Color(0xFF56B4E9), Color(0xFFF0E442), Color(0xFFD55E00), Color(0xFF999999),
-)
-
 fun cargoColor(index: Int, colorBlind: Boolean = false): Color {
-    val palette = if (colorBlind) ColorBlindPalette else CargoPalette
+    val palette = if (colorBlind) SceneColors.cargoColorBlind else SceneColors.cargo
     return palette[((index % palette.size) + palette.size) % palette.size]
-}
-
-data class SceneStyle(
-    val ground: Color,
-    val edge: Color,
-    val wall: Color,
-    val slab: Color,
-    val frame: Color,
-    val cab: Color,
-    val glass: Color,
-    val headlight: Color,
-    val bumper: Color,
-    val tire: Color,
-    val hub: Color,
-    val overload: Color,
-) {
-    fun forColorBlind(enabled: Boolean) = if (enabled) copy(overload = Color(0xFFD55E00)) else this
-
-    fun forUnderside() = copy(slab = Color(0xFFB0BEC5), frame = Color(0xFF78909C), tire = Color(0xFF455A64))
-
-    companion object {
-        val Light = SceneStyle(
-            ground = Color(0x1F000000), edge = Color(0xFF0B3D91), wall = Color(0xFF2F80ED),
-            slab = Color(0xFF546E7A), frame = Color(0xFF37474F), cab = Color(0xFF2F80ED),
-            glass = Color(0xFF16263D), headlight = Color(0xFFFFF3B0), bumper = Color(0xFF263238),
-            tire = Color(0xFF1C2833), hub = Color(0xFFB0BEC5), overload = Color(0xFFD32F2F),
-        )
-        val Dark = SceneStyle(
-            ground = Color(0x33FFFFFF), edge = Color(0xFF90CAF9), wall = Color(0xFF64B5F6),
-            slab = Color(0xFF78909C), frame = Color(0xFF546E7A), cab = Color(0xFF42A5F5),
-            glass = Color(0xFF0B1A2E), headlight = Color(0xFFFFF3B0), bumper = Color(0xFF37474F),
-            tire = Color(0xFF26323B), hub = Color(0xFF90A4AE), overload = Color(0xFFFF6E40),
-        )
-    }
 }
 
 private const val FLOOR_HEIGHT = 1100f
@@ -209,7 +167,7 @@ private fun DrawScope.drawSolid(
     solid: Solid,
     base: Color,
     alpha: Float = 1f,
-    stroke: Color? = Color.Black.copy(alpha = 0.45f),
+    stroke: Color? = SceneColors.outline,
     strokeWidth: Float = 1.5f,
     onFace: ((List<Offset>) -> Unit)? = null,
 ) {
@@ -231,11 +189,11 @@ private fun DrawScope.drawWheel(cam: Cam, cx: Float, cz: Float, y0: Float, y1: F
 
     for ((y, ny) in listOf(y0 to -1f, y1 to 1f)) {
         if (cam.rotateDir(0f, ny, 0f).y >= 0f) continue
-        polygon((0 until n).map { cam.screen(rx[it], y, rz[it]) }, shade(tire, 0.95f), Color.Black.copy(alpha = 0.4f))
+        polygon((0 until n).map { cam.screen(rx[it], y, rz[it]) }, shade(tire, 0.95f), SceneColors.wheelOutline)
         val hy = y + ny * 2f
         polygon(
             (0 until n).map { cam.screen(cx + 0.45f * (rx[it] - cx), hy, cz + 0.45f * (rz[it] - cz)) },
-            shade(hub, 0.9f), Color.Black.copy(alpha = 0.3f),
+            shade(hub, 0.9f), SceneColors.hubOutline,
         )
     }
     for (i in 0 until n) {
@@ -494,7 +452,7 @@ fun DrawScope.drawTruckScene(
                 val y = cabY0 + (cabY1 - cabY0) * u
                 return cam.screen(bx + (tx - bx) * v, y, CAB_SPLIT + (CAB_TOP - CAB_SPLIT) * v)
             }
-            polygon(listOf(p(0.07f, 0.12f), p(0.93f, 0.12f), p(0.93f, 0.88f), p(0.07f, 0.88f)), style.glass, Color.Black.copy(alpha = 0.5f))
+            polygon(listOf(p(0.07f, 0.12f), p(0.93f, 0.12f), p(0.93f, 0.88f), p(0.07f, 0.88f)), style.glass, SceneColors.glassOutline)
         }
         for ((fi, y) in listOf(4 to cabY0, 5 to cabY1)) {
             val n = upper.normals[fi]
@@ -503,7 +461,7 @@ fun DrawScope.drawTruckScene(
                 val za = CAB_SPLIT + 150f; val zb = CAB_TOP - 170f
                 polygon(
                     listOf(cam.screen(xa, y, za), cam.screen(xb, y, za), cam.screen(xb, y, zb), cam.screen(xa, y, zb)),
-                    style.glass, Color.Black.copy(alpha = 0.5f),
+                    style.glass, SceneColors.glassOutline,
                 )
             }
         }
@@ -515,7 +473,7 @@ fun DrawScope.drawTruckScene(
                     cam.screen(x, cabY0 + dy * u0, z0), cam.screen(x, cabY0 + dy * u1, z0),
                     cam.screen(x, cabY0 + dy * u1, z1), cam.screen(x, cabY0 + dy * u0, z1),
                 ),
-                color, Color.Black.copy(alpha = 0.4f),
+                color, SceneColors.wheelOutline,
             )
             front(0.22f, 0.78f, -250f, 330f, style.bumper)
             front(0.04f, 0.17f, -200f, 80f, style.headlight)
@@ -556,7 +514,7 @@ fun DrawScope.drawTruckScene(
                 cam,
                 boxSolid(p.xMm.toFloat(), p.yMm.toFloat(), p.zMm.toFloat(), p.lengthMm.toFloat(), p.widthMm.toFloat(), p.heightMm.toFloat()),
                 colorFor(p.cargoId),
-                stroke = if (selected) Color(0xFFFFC107) else Color.Black.copy(alpha = 0.45f),
+                stroke = if (selected) SceneColors.selectedPallet else SceneColors.outline,
                 strokeWidth = if (selected) 4.5f else 1.5f,
                 onFace = hits?.let { h -> { facePoints -> h.add(index, facePoints) } },
             )
@@ -597,7 +555,7 @@ fun renderSceneBitmap(
 ): ImageBitmap {
     val bitmap = ImageBitmap(width, height)
     CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(bitmap), Size(width.toFloat(), height.toFloat())) {
-        drawRect(Color.White)
+        drawRect(SceneColors.exportBackground)
         drawTruckScene(truck, placed, colorFor, axles, yaw, pitch, zoom = 1f, style = if (pitch < 0f) style.forUnderside() else style, autoFit = true)
     }
     return bitmap

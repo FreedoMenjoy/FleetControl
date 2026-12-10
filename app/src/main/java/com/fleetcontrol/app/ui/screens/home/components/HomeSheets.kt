@@ -27,6 +27,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.fleetcontrol.app.R
 import com.fleetcontrol.app.domain.model.CargoItem
+import com.fleetcontrol.app.domain.model.Truck
 import com.fleetcontrol.app.domain.model.TruckLimits
 import com.fleetcontrol.app.domain.placement.TruckAssignment
 import com.fleetcontrol.app.domain.placement.TruckSize
@@ -38,6 +39,7 @@ import com.fleetcontrol.app.ui.common.formatKg
 import com.fleetcontrol.app.ui.common.formatMetersMin1
 import com.fleetcontrol.app.ui.common.formatThousands
 import com.fleetcontrol.app.ui.common.fullLabelRes
+import com.fleetcontrol.app.ui.common.truckSpecLines
 import com.fleetcontrol.app.ui.components.FcBottomSheet
 import com.fleetcontrol.app.ui.components.AxleMeasurementImage
 import com.fleetcontrol.app.ui.components.FcBanner
@@ -57,13 +59,20 @@ import com.fleetcontrol.app.ui.theme.FcType
 fun SuggestionSheet(
     suggestion: Suggestion,
     onApply: () -> Unit,
+    onApplyAxleAlternative: (Truck) -> Unit,
     onSaveOrders: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     when (val result = suggestion.result) {
         is TruckSuggestion.Single -> SingleTruckSheet(result.size, suggestion.afterFailure, onApply, onSaveOrders, onDismiss)
         is TruckSuggestion.Multiple -> MultipleTrucksSheet(result, onSaveOrders, onDismiss)
-        is TruckSuggestion.AxleAlternatives -> AxleAlternativesSheet(result, onSaveOrders, onDismiss)
+        is TruckSuggestion.AxleAlternatives -> AxleAlternativesSheet(
+            result = result,
+            afterFailure = suggestion.afterFailure,
+            onSaveOrders = onSaveOrders,
+            onApply = onApplyAxleAlternative,
+            onDismiss = onDismiss,
+        )
         is TruckSuggestion.Impossible -> ImpossibleSheet(result.items, onDismiss)
     }
 }
@@ -72,11 +81,14 @@ fun SuggestionSheet(
 @Composable
 private fun AxleAlternativesSheet(
     result: TruckSuggestion.AxleAlternatives,
+    afterFailure: Boolean,
     onSaveOrders: () -> Unit,
+    onApply: (Truck) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val c = FcTheme.colors
     val ctx = LocalContext.current
+    var selectedIndex by remember(result.trucks) { mutableIntStateOf(0) }
     FcBottomSheet(
         title = stringResource(
             if (result.hasTwoSafeOptions) R.string.fc_axle_alternatives_title
@@ -85,11 +97,28 @@ private fun AxleAlternativesSheet(
         onDismiss = onDismiss,
         actions = {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FcButton(text = stringResource(R.string.fc_save_all_as_orders), onClick = onSaveOrders, modifier = Modifier.weight(1f), style = FcButtonStyle.Outline)
-                FcButton(text = stringResource(R.string.fc_ok), onClick = onDismiss, modifier = Modifier.weight(1f))
+                FcButton(
+                    text = stringResource(R.string.fc_save_all_as_orders),
+                    onClick = onSaveOrders,
+                    modifier = Modifier.weight(1f),
+                    style = FcButtonStyle.Outline,
+                )
+                FcButton(
+                    text = stringResource(R.string.fc_axle_alternative_apply),
+                    onClick = { result.trucks.getOrNull(selectedIndex)?.let(onApply) },
+                    modifier = Modifier.weight(1f),
+                    enabled = result.trucks.isNotEmpty(),
+                )
             }
         },
     ) {
+        if (afterFailure) {
+            FcBanner(
+                type = FcBannerType.Error,
+                title = stringResource(R.string.fc_suggest_title),
+                body = stringResource(R.string.fc_axle_overload_notice),
+            )
+        }
         Text(
             stringResource(
                 if (result.hasTwoSafeOptions) R.string.fc_axle_alternatives_intro
@@ -99,10 +128,11 @@ private fun AxleAlternativesSheet(
             color = c.textSecondary,
         )
         result.trucks.forEachIndexed { index, truck ->
-            Text(
-                stringResource(R.string.fc_suggest_truck_number, index + 1),
-                style = FcType.titleS,
-                color = c.textPrimary,
+            FcRadioRow(
+                title = stringResource(R.string.fc_suggest_truck_number, index + 1),
+                subtitle = truckSpecLines(ctx, truck).joinToString(" · "),
+                selected = selectedIndex == index,
+                onClick = { selectedIndex = index },
             )
             truck.axles.forEachIndexed { axleIndex, axle ->
                 Text(
@@ -114,6 +144,7 @@ private fun AxleAlternativesSheet(
                     ),
                     style = FcType.bodyS,
                     color = c.textSecondary,
+                    modifier = Modifier.padding(start = 16.dp, bottom = 4.dp),
                 )
             }
         }
@@ -294,7 +325,6 @@ private fun ImpossibleSheet(items: List<CargoItem>, onDismiss: () -> Unit) {
 
 @Composable
 fun AxleHelpSheet(onDismiss: () -> Unit) {
-    val c = FcTheme.colors
     FcBottomSheet(
         title = stringResource(R.string.fc_sheet_axle_help_title),
         onDismiss = onDismiss,
@@ -313,10 +343,11 @@ fun AxleHelpSheet(onDismiss: () -> Unit) {
         ) {
             AxleMeasurementImage(modifier = Modifier.fillMaxWidth())
         }
-        HelpItem(R.string.fc_sheet_help_first_title, R.string.fc_sheet_help_first_text)
-        HelpItem(R.string.fc_sheet_help_dist_title, R.string.fc_sheet_help_dist_text)
-        HelpItem(R.string.fc_sheet_help_wheels_title, R.string.fc_sheet_help_wheels_text)
-        HelpItem(R.string.fc_sheet_help_loads_title, R.string.fc_sheet_help_loads_text)
+        HelpItem(R.string.fc_help_first_title, R.string.fc_help_first_text)
+        HelpItem(R.string.fc_help_dist_title, R.string.fc_help_dist_text)
+        HelpItem(R.string.fc_help_wheels_title, R.string.fc_help_wheels_text)
+        HelpItem(R.string.fc_help_empty_title, R.string.fc_help_empty_text)
+        HelpItem(R.string.fc_help_max_title, R.string.fc_help_max_text)
     }
 }
 
@@ -392,7 +423,7 @@ fun SaveOrdersSheet(
     onDismiss: () -> Unit,
 ) {
     val c = FcTheme.colors
-    val names = remember { mutableStateListOf<String>().apply { entries.forEach { add(it.initialName) } } }
+    val names = remember { mutableStateListOf<String>().apply { entries.forEach { add(it.initialName.take(100)) } } }
     FcBottomSheet(
         title = title,
         onDismiss = onDismiss,
@@ -410,7 +441,7 @@ fun SaveOrdersSheet(
             FcTextField(
                 label = entry.label,
                 value = names[index],
-                onValueChange = { names[index] = it },
+                onValueChange = { names[index] = it.take(100) },
                 keyboardType = KeyboardType.Text,
                 placeholder = placeholder,
                 helper = entry.helper,

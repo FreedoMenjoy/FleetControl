@@ -66,7 +66,7 @@ fun FcAccordionCard(
                 Icon(icon, contentDescription = null, tint = c.onPrimaryContainer, modifier = Modifier.size(22.dp))
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(title, style = FcType.titleS, color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(title, style = FcType.titleS, color = c.textPrimary)
                 Text(subtitle, style = FcType.bodyS, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             extraAction?.invoke()

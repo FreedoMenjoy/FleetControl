@@ -4,9 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -23,7 +21,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.fleetcontrol.app.R
 import com.fleetcontrol.app.domain.model.Truck
@@ -33,7 +30,6 @@ import com.fleetcontrol.app.ui.common.LocalAppLocale
 import com.fleetcontrol.app.ui.common.UiText
 import com.fleetcontrol.app.ui.common.toUiText
 import com.fleetcontrol.app.ui.common.truckDisplayName
-import com.fleetcontrol.app.ui.common.truckSpecLines
 import com.fleetcontrol.app.ui.components.NameDialog
 import com.fleetcontrol.app.ui.components.TruckSpec
 import com.fleetcontrol.app.ui.components.forms.TruckFormFields

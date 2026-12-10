@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -24,6 +25,10 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Icon
+import com.fleetcontrol.app.ui.icons.FcIcons
+import com.fleetcontrol.app.ui.theme.FcTheme
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.fleetcontrol.app.R
@@ -83,6 +88,12 @@ fun AxleMeasurementImage(modifier: Modifier = Modifier) {
                         },
                     contentScale = ContentScale.Fit,
                 )
+                IconButton(
+                    onClick = { zoomOpen = false },
+                    modifier = Modifier.align(Alignment.TopEnd).padding(12.dp).size(44.dp),
+                ) {
+                    Icon(FcIcons.Close, contentDescription = stringResource(R.string.fc_sheet_close), tint = FcTheme.colors.textPrimary)
+                }
             }
         }
     }

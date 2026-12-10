@@ -11,6 +11,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.intl.Locale
+import androidx.compose.ui.text.intl.LocaleList
 import com.fleetcontrol.app.R
 
 @Composable
@@ -35,6 +39,10 @@ fun NameDialog(
                 onValueChange = { name = it },
                 label = { Text(hint, maxLines = 2) },
                 singleLine = true,
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Text,
+                    hintLocales = LocaleList(Locale("ru"), Locale("en")),
+                ),
                 isError = showError && missing,
                 supportingText = if (showError && missing) {
                     { Text(stringResource(R.string.fc_err_name_required)) }

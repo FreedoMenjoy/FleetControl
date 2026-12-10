@@ -23,7 +23,7 @@ fun FcNameSheet(
     placeholder: String? = null,
     allowBlank: Boolean = false,
 ) {
-    var name by remember { mutableStateOf(initial) }
+    var name by remember { mutableStateOf(initial.take(100)) }
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     FcBottomSheet(
@@ -47,7 +47,7 @@ fun FcNameSheet(
         FcTextField(
             label = label,
             value = name,
-            onValueChange = { name = it },
+            onValueChange = { name = it.take(100) },
             keyboardType = KeyboardType.Text,
             placeholder = placeholder,
             focusRequester = focus,

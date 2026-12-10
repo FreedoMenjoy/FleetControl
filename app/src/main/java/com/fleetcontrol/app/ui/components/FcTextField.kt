@@ -26,6 +26,9 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.intl.Locale
+import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.fleetcontrol.app.ui.theme.FcShapes
@@ -87,7 +90,13 @@ fun FcTextField(
                 singleLine = true,
                 textStyle = FcType.bodyMMedium.copy(color = c.textPrimary),
                 cursorBrush = SolidColor(c.primary),
-                keyboardOptions = KeyboardOptions(keyboardType = if (allowNegative) KeyboardType.Text else keyboardType, imeAction = imeAction),
+                keyboardOptions = KeyboardOptions(
+                    capitalization = if (isText) KeyboardCapitalization.Sentences else KeyboardCapitalization.None,
+                    autoCorrectEnabled = isText,
+                    keyboardType = if (allowNegative) KeyboardType.Text else keyboardType,
+                    imeAction = imeAction,
+                    hintLocales = if (isText) LocaleList(Locale("ru"), Locale("en")) else null,
+                ),
                 interactionSource = interaction,
                 decorationBox = { inner ->
                     Box(contentAlignment = Alignment.CenterStart) {

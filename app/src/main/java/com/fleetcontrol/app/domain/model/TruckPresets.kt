@@ -56,7 +56,7 @@ object TruckPresets {
             ),
         ),
         Preset(
-            name = "Фургон 3,5 т",
+            name = "Грузовик 3,5 т",
             lengthMm = 4_200,
             widthMm = 2_400,
             heightMm = 2_400,
@@ -68,7 +68,7 @@ object TruckPresets {
             ),
         ),
         Preset(
-            name = "Фургон 7,5 т",
+            name = "Грузовик 7,5 т",
             lengthMm = 5_600,
             widthMm = 2_450,
             heightMm = 2_500,

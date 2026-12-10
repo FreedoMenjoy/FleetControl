@@ -24,7 +24,7 @@ import com.fleetcontrol.app.ui.common.formatKg
 import com.fleetcontrol.app.ui.common.textRes
 import com.fleetcontrol.app.ui.common.truckDisplayName
 import com.fleetcontrol.app.ui.common.truckSpecLines
-import com.fleetcontrol.app.ui.render.SceneStyle
+import com.fleetcontrol.app.ui.theme.SceneStyle
 import com.fleetcontrol.app.ui.render.cargoColor
 import com.fleetcontrol.app.ui.render.defaultAxleDraws
 import com.fleetcontrol.app.ui.render.renderSceneBitmap

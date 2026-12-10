@@ -43,7 +43,6 @@ import com.fleetcontrol.app.ui.components.FcSegmented
 import com.fleetcontrol.app.ui.components.FcTopBar
 import com.fleetcontrol.app.ui.components.SideNotice
 import com.fleetcontrol.app.ui.icons.FcIcons
-import com.fleetcontrol.app.ui.theme.FcType
 
 private class PalletEditor(val template: PalletTemplate?)
 private class TruckEditor(val template: TruckTemplate?)

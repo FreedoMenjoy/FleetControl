@@ -41,22 +41,22 @@ class TruckRules(locale: Locale) {
     val length = NumberRule(
         TruckLimits.MIN_LENGTH_MM / 1000.0, TruckLimits.MAX_LENGTH_MM / 1000.0,
         minOf(R.string.fc_err_min_m, TruckLimits.MIN_LENGTH_MM / 1000.0, locale),
-        minOf(R.string.fc_pdd_max_m, TruckLimits.MAX_LENGTH_MM / 1000.0, locale), required,
+        minOf(R.string.fc_err_max_m, TruckLimits.MAX_LENGTH_MM / 1000.0, locale), required,
     )
     val width = NumberRule(
         TruckLimits.MIN_WIDTH_MM / 1000.0, TruckLimits.MAX_WIDTH_MM / 1000.0,
         minOf(R.string.fc_err_min_m, TruckLimits.MIN_WIDTH_MM / 1000.0, locale),
-        minOf(R.string.fc_pdd_max_m, TruckLimits.MAX_WIDTH_MM / 1000.0, locale), required,
+        minOf(R.string.fc_err_max_m, TruckLimits.MAX_WIDTH_MM / 1000.0, locale), required,
     )
     val height = NumberRule(
         TruckLimits.MIN_HEIGHT_MM / 1000.0, TruckLimits.MAX_HEIGHT_MM / 1000.0,
         minOf(R.string.fc_err_min_m, TruckLimits.MIN_HEIGHT_MM / 1000.0, locale),
-        minOf(R.string.fc_pdd_max_m, TruckLimits.MAX_HEIGHT_MM / 1000.0, locale), required,
+        minOf(R.string.fc_err_max_m, TruckLimits.MAX_HEIGHT_MM / 1000.0, locale), required,
     )
     val load = NumberRule(
         TruckLimits.MIN_LOAD_KG, TruckLimits.MAX_LOAD_KG,
         minOf(R.string.fc_err_min_kg, TruckLimits.MIN_LOAD_KG, locale),
-        minOf(R.string.fc_pdd_max_kg, TruckLimits.MAX_LOAD_KG, locale), required,
+        minOf(R.string.fc_err_max_kg, TruckLimits.MAX_LOAD_KG, locale), required,
     )
     val axleDistance = NumberRule(
         AxleLimits.MIN_DISTANCE_MM / 1000.0, AxleLimits.MAX_DISTANCE_MM / 1000.0,

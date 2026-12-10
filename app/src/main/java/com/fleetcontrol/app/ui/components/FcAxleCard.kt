@@ -33,6 +33,9 @@ fun FcAxleCard(
     number: Int,
     draft: AxleDraft,
     canDelete: Boolean,
+    positionError: String? = null,
+    emptyError: String? = null,
+    maxError: String? = null,
     onChange: (AxleDraft) -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
@@ -77,6 +80,7 @@ fun FcAxleCard(
                 keyboardType = KeyboardType.Decimal,
                 modifier = Modifier.fillMaxWidth(),
                 allowNegative = number == 1,
+                error = positionError,
             )
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(R.string.fc_axle_wheels_lbl), style = FcType.labelS, color = c.textSecondary)
@@ -94,13 +98,13 @@ fun FcAxleCard(
                 stringResource(R.string.fc_axle_empty_lbl), draft.emptyLoad,
                 { onChange(draft.copy(emptyLoad = it)) },
                 Modifier.weight(1f), unit = stringResource(R.string.fc_unit_short_kg),
-                keyboardType = KeyboardType.Decimal, fieldColor = c.bgSurface,
+                keyboardType = KeyboardType.Decimal, fieldColor = c.bgSurface, error = emptyError,
             )
             FcTextField(
                 stringResource(R.string.fc_axle_max_lbl), draft.maxLoad,
                 { onChange(draft.copy(maxLoad = it)) },
                 Modifier.weight(1f), unit = stringResource(R.string.fc_unit_short_kg),
-                keyboardType = KeyboardType.Decimal, fieldColor = c.bgSurface,
+                keyboardType = KeyboardType.Decimal, fieldColor = c.bgSurface, error = maxError,
             )
         }
     }

@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="fc_axle_position_label">Axle position from body front</string>
-<string name="fc_axle_field_distance">Distance from the previous axle, m</string>
+    <string name="fc_axle_position_label">Axle position from the front wall of the body, m</string>
+<string name="fc_axle_field_distance">Axle position from the front wall of the body, m</string>
     <string name="fc_unit_short_m">m</string>
     <string name="fc_axle_wheels_lbl">Wheels per side</string>
     <string name="fc_axle_one_wheel">One</string>

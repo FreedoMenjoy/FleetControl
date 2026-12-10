@@ -27,12 +27,18 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import com.fleetcontrol.app.R
 import com.fleetcontrol.app.ui.icons.FcIcons
@@ -40,6 +46,19 @@ import com.fleetcontrol.app.ui.theme.FcShapes
 import com.fleetcontrol.app.ui.theme.FcTheme
 import com.fleetcontrol.app.ui.theme.FcType
 import kotlinx.coroutines.launch
+
+/**
+ * Когда содержимое долистано до конца, остаток прокрутки/инерции уходил в сам ModalBottomSheet,
+ * и шторка дёргалась. Здесь этот остаток (движение вверх) гасится; свайп вниз для закрытия не затрагивается.
+ */
+@Suppress("UNUSED_PARAMETER")
+private val ConsumeEndOverscroll = object : NestedScrollConnection {
+    override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset =
+        if (available.y < 0f) Offset(0f, available.y) else Offset.Zero
+
+    override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity =
+        if (available.y < 0f) Velocity(0f, available.y) else Velocity.Zero
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -53,7 +72,9 @@ fun FcBottomSheet(
     val c = FcTheme.colors
     val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
-    val maxHeight = LocalConfiguration.current.screenHeightDp.dp * 0.92f
+    val density = LocalDensity.current
+    val windowHeightPx = LocalWindowInfo.current.containerSize.height
+    val maxHeight = with(density) { windowHeightPx.toDp() } * 0.92f
     val closeDescription = stringResource(R.string.fc_sheet_close)
 
     ModalBottomSheet(
@@ -114,6 +135,7 @@ fun FcBottomSheet(
             Column(
                 Modifier
                     .weight(1f, fill = false)
+                    .nestedScroll(ConsumeEndOverscroll)
                     .verticalScroll(rememberScrollState())
                     .padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),

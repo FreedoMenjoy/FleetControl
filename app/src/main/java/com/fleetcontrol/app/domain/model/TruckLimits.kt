@@ -50,14 +50,14 @@ object AxleLimits {
     const val MIN_LOAD_KG = 0.0
     const val MAX_LOAD_KG = 44_000.0
 
-    fun firstAxleMinMm(truck: Truck): Int = -(truck.cabinLengthMm + truck.cabinGapMm)
+    fun firstAxleMinMm(truck: Truck): Int = -(truck.cabinLengthMm - 700)
     fun firstAxleMaxMm(truck: Truck): Int = -(truck.cabinGapMm + FIRST_AXLE_CLEARANCE_MM)
 
     fun isValid(axles: List<Axle>, bodyLengthMm: Int, cabinLengthMm: Int = 1800, cabinGapMm: Int = 50): Boolean {
         if (axles.isEmpty()) return true
         if (axles.size !in 2..MAX_AXLES) return false
         if (axles.any { it.emptyLoadKg !in MIN_LOAD_KG..MAX_LOAD_KG || it.maxLoadKg !in MIN_LOAD_KG..MAX_LOAD_KG }) return false
-        val firstMin = -(cabinLengthMm + cabinGapMm)
+        val firstMin = -(cabinLengthMm - 700)
         val firstMax = -(cabinGapMm + FIRST_AXLE_CLEARANCE_MM)
         if (axles.first().positionMm !in firstMin..firstMax) return false
         if (axles.drop(1).any { it.positionMm !in 0..(bodyLengthMm - REAR_AXLE_END_CLEARANCE_MM) }) return false

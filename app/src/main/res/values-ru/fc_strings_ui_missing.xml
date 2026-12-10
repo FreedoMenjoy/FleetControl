@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="fc_axle_position_label">Положение оси от начала кузова</string>
-<string name="fc_axle_field_distance">Расстояние от предыдущей оси, м</string>
+    <string name="fc_axle_position_label">Положение оси от передней стенки кузова, м</string>
+<string name="fc_axle_field_distance">Положение оси от передней стенки кузова, м</string>
     <string name="fc_unit_short_m">м</string>
     <string name="fc_axle_wheels_lbl">Колёс с каждой стороны</string>
     <string name="fc_axle_one_wheel">Одно</string>

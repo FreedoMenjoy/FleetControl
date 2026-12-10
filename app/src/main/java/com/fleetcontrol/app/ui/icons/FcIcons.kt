@@ -415,4 +415,37 @@ object FcIcons {
             lineTo(19f, 13f)
         }
     }
+
+    val RotateGesture: ImageVector by lazy {
+        icon("FcRotateGesture") {
+            moveTo(18.5f, 9f)
+            arcTo(7f, 7f, 0f, false, true, 8f, 5f)
+            moveTo(18.5f, 9f)
+            lineTo(18.5f, 5f)
+            lineTo(15f, 5f)
+            moveTo(5.5f, 15f)
+            arcTo(7f, 7f, 0f, false, true, 16f, 19f)
+            moveTo(5.5f, 15f)
+            lineTo(5.5f, 19f)
+            lineTo(9f, 19f)
+        }
+    }
+
+    val ZoomGesture: ImageVector by lazy {
+        icon("FcZoomGesture") {
+            moveTo(10f, 12f)
+            lineTo(4f, 12f)
+            moveTo(4f, 12f)
+            lineTo(7f, 9f)
+            moveTo(4f, 12f)
+            lineTo(7f, 15f)
+            moveTo(14f, 12f)
+            lineTo(20f, 12f)
+            moveTo(20f, 12f)
+            lineTo(17f, 9f)
+            moveTo(20f, 12f)
+            lineTo(17f, 15f)
+        }
+    }
+
 }

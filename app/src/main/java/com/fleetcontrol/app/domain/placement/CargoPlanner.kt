@@ -88,7 +88,7 @@ object CargoPlanner {
 
     private fun fitsOn(upper: Pallet, lower: Pallet): Boolean =
         max(upper.lengthMm, upper.widthMm) <= max(lower.lengthMm, lower.widthMm) &&
-            min(upper.lengthMm, upper.widthMm) <= min(lower.lengthMm, lower.widthMm)
+                min(upper.lengthMm, upper.widthMm) <= min(lower.lengthMm, lower.widthMm)
 
     internal fun buildStacks(maxHeightMm: Int, cargo: List<CargoItem>): Pair<List<Stack>, Int> {
         val pallets = cargo
@@ -236,7 +236,7 @@ object CargoPlanner {
         )
         var best = packRows(truck, orders[0], 0)
         for (order in orders) {
-            for (h in FitHeuristic.values()) {
+            for (h in FitHeuristic.entries) {
                 val layout = packMaxRects(truck, order, 0, h)
                 if (layout.isBetterThan(best)) best = layout
             }
