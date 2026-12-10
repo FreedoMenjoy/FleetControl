@@ -20,6 +20,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.intl.Locale
+import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.dp
 import com.fleetcontrol.app.R
 import com.fleetcontrol.app.domain.model.PalletTemplate
@@ -72,6 +75,10 @@ fun PalletTemplateDialog(
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = name, onValueChange = { name = it }, singleLine = true,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Text,
+                        hintLocales = LocaleList(Locale("ru"), Locale("en")),
+                    ),
                     label = { Text(stringResource(R.string.fc_template_name_hint, prefix), maxLines = 1) },
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -126,6 +133,10 @@ fun TruckTemplateDialog(
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = name, onValueChange = { name = it }, singleLine = true,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Text,
+                        hintLocales = LocaleList(Locale("ru"), Locale("en")),
+                    ),
                     label = { Text(stringResource(R.string.fc_template_name_hint, prefix), maxLines = 1) },
                 )
                 TruckFormFields(form)
