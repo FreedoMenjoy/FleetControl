@@ -48,7 +48,7 @@ jobs:
           ./gradlew assembleRelease \
           -Pandroid.injected.signing.store.file=$GITHUB_WORKSPACE/$STORE_NAME \
           -Pandroid.injected.signing.store.password=$STORE_PASS \
-          -Pandroid.injected.signing.key.alias=$KEY_NAME \ 
+          -Pandroid.injected.signing.key.alias=$KEY_NAME \
           -Pandroid.injected.signing.key.password=$KEY_PASS
 
       - name: Build AAB
@@ -56,7 +56,7 @@ jobs:
           ./gradlew bundleRelease \
           -Pandroid.injected.signing.store.file=$GITHUB_WORKSPACE/$STORE_NAME \
           -Pandroid.injected.signing.store.password=$STORE_PASS \
-          -Pandroid.injected.signing.key.alias=$KEY_NAME \ 
+          -Pandroid.injected.signing.key.alias=$KEY_NAME \
           -Pandroid.injected.signing.key.password=$KEY_PASS
 
       - uses: actions/upload-artifact@v4
