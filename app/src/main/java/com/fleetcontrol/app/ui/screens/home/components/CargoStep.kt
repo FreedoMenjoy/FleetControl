@@ -162,6 +162,7 @@ fun CargoStep(
                             text = stringResource(R.string.fc_from_template),
                             onClick = { templatePickerOpen = true },
                             style = FcButtonStyle.Outline,
+                            icon = FcIcons.Templates,
                             modifier = Modifier.fillMaxWidth(),
                         )
                     } else {
