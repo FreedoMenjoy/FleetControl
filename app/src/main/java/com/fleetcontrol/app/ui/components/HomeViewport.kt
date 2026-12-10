@@ -196,11 +196,11 @@ private fun ViewHelpPopup(modifier: Modifier = Modifier, onClose: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text(stringResource(R.string.fc_help3d_title), style = FcType.titleS, color = c.textPrimary)
+            HelpRow(FcIcons.Rotate, R.string.fc_help3d_reset)
+            HelpRow(FcIcons.Expand, R.string.fc_help3d_fullscreen)
+            HelpRow(FcIcons.Pallet, R.string.fc_help3d_tap)
             HelpRow(FcIcons.Rotate, R.string.fc_help3d_rotate)
             HelpRow(FcIcons.Expand, R.string.fc_help3d_pinch)
-            HelpRow(FcIcons.Pallet, R.string.fc_help3d_tap)
-            HelpRow(FcIcons.Truck, R.string.fc_help3d_cab)
-            HelpRow(FcIcons.Alert, R.string.fc_help3d_red)
         }
     }
 }
