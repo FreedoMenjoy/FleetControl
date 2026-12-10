@@ -35,6 +35,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupProperties
 import com.fleetcontrol.app.R
 import com.fleetcontrol.app.domain.model.Truck
 import com.fleetcontrol.app.domain.model.PlacedCargo
@@ -62,7 +64,9 @@ fun HomeViewport(
     var fullscreen by remember { mutableStateOf(false) }
     var resetKey by remember { mutableIntStateOf(0) }
 
-    Box(modifier.background(c.bgScene)) {
+    Box(
+        modifier.background(c.bgScene),
+    ) {
         TruckView(
             truck = truck,
             placed = placed,
@@ -81,7 +85,7 @@ fun HomeViewport(
                 .padding(start = 16.dp, top = 10.dp)
                 .clip(FcShapes.md)
                 .background(c.bgSurface)
-                .clickable(role = Role.Switch, onClick = onToggleBody)
+                .clickable(role = Role.Switch, onClick = { hintOpen = false; onToggleBody() })
                 .padding(start = 12.dp, end = 14.dp, top = 10.dp, bottom = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -101,24 +105,45 @@ fun HomeViewport(
                 .padding(end = 16.dp, top = 10.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            SceneButton(FcIcons.Info, stringResource(R.string.fc_view_hint_title)) { hintOpen = !hintOpen }
-            SceneButton(FcIcons.Expand, stringResource(R.string.fc_home_expand)) { fullscreen = true }
+            SceneButton(FcIcons.Info, stringResource(R.string.fc_view_hint_title)) {
+                hintOpen = !hintOpen
+            }
+            SceneButton(FcIcons.Expand, stringResource(R.string.fc_home_expand)) {
+                hintOpen = false
+                fullscreen = true
+            }
         }
+
         SceneButton(
             FcIcons.Rotate,
             stringResource(R.string.fc_home_reset),
             Modifier
                 .align(Alignment.BottomEnd)
                 .padding(end = 16.dp, bottom = 40.dp),
-        ) { resetKey++ }
+        ) {
+            hintOpen = false
+            resetKey++
+        }
 
         if (hintOpen) {
-            ViewHelpPopup(
-                Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(top = 53.dp, end = 16.dp),
-                onClose = { hintOpen = false },
-            )
+            Popup(
+                alignment = Alignment.TopEnd,
+                properties = PopupProperties(
+                    focusable = false,
+                    dismissOnClickOutside = true,
+                    clippingEnabled = false,
+                ),
+                onDismissRequest = {
+                    hintOpen = false
+                },
+            ) {
+                ViewHelpPopup(
+                    Modifier.padding(top = 53.dp, end = 16.dp),
+                    onClose = {
+                        hintOpen = false
+                    },
+                )
+            }
         }
     }
 
@@ -145,7 +170,9 @@ fun HomeViewport(
                         .align(Alignment.TopEnd)
                         .statusBarsPadding()
                         .padding(16.dp),
-                ) { fullscreen = false }
+                ) {
+                    fullscreen = false
+                }
             }
         }
     }
@@ -199,21 +226,35 @@ private fun ViewHelpPopup(modifier: Modifier = Modifier, onClose: () -> Unit) {
             HelpRow(FcIcons.Rotate, R.string.fc_help3d_reset)
             HelpRow(FcIcons.Expand, R.string.fc_help3d_fullscreen)
             HelpRow(FcIcons.Pallet, R.string.fc_help3d_tap)
-            HelpRow(FcIcons.Rotate, R.string.fc_help3d_rotate)
-            HelpRow(FcIcons.Expand, R.string.fc_help3d_pinch)
+            HelpRow(FcIcons.RotateGesture, R.string.fc_help3d_rotate)
+            HelpRow(FcIcons.ZoomGesture, R.string.fc_help3d_pinch)
         }
     }
 }
 
 @Composable
-private fun HelpRow(icon: ImageVector, textRes: Int) {
+private fun HelpRow(
+    icon: ImageVector,
+    textRes: Int,
+) = HelpRowContent(textRes) {
+    Icon(icon, contentDescription = null, tint = FcTheme.colors.onPrimaryContainer, modifier = Modifier.size(18.dp))
+}
+
+@Composable
+private fun HelpRowContent(
+    textRes: Int,
+    iconContent: @Composable () -> Unit,
+) {
     val c = FcTheme.colors
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(
-            Modifier.size(32.dp).clip(RoundedCornerShape(10.dp)).background(c.primaryContainer),
+            Modifier
+                .size(32.dp)
+                .clip(RoundedCornerShape(10.dp))
+                .background(c.primaryContainer),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(icon, contentDescription = null, tint = c.onPrimaryContainer, modifier = Modifier.size(18.dp))
+            iconContent()
         }
         Text(stringResource(textRes), style = FcType.bodyS, color = c.textSecondary, modifier = Modifier.weight(1f))
     }

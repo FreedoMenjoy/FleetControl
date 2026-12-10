@@ -1,5 +1,11 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
+    <string name="fc_help3d_title">How to control 3D</string>
+    <string name="fc_help3d_reset">Return to the initial position</string>
+    <string name="fc_help3d_fullscreen">Full-screen mode</string>
+    <string name="fc_help3d_tap">Tap a pallet to see its details</string>
+    <string name="fc_help3d_rotate">Drag with a finger to rotate the diagram</string>
+    <string name="fc_help3d_pinch">Pinch with two fingers to zoom</string>
     <string name="fc_truck_copy_to_custom">Edit as a custom vehicle</string>
     <string name="app_name">FleetControl</string>
     <string name="fc_ok">OK</string>
@@ -443,12 +449,6 @@
     <string name="fc_sheet_order_from">Order from %1$s</string>
     <string name="fc_msg_order_saved2">Order “%1$s” saved to Orders</string>
     <string name="fc_sheet_multi_warn_body">Each vehicle will be saved as a separate order in the Orders tab</string>
-<string name="fc_help3d_title">How to control 3D</string>
-    <string name="fc_help3d_rotate">Drag with a finger to rotate the diagram</string>
-    <string name="fc_help3d_reset">Return to the initial position</string>
-    <string name="fc_help3d_fullscreen">Full-screen mode</string>
-    <string name="fc_help3d_pinch">Pinch with two fingers to zoom</string>
-    <string name="fc_help3d_tap">Tap a pallet to see its details</string>
 <string name="fc_cargo_type_title">Pallet type</string>
     <string name="fc_cargo_base">Base</string>
     <string name="fc_cargo_params_hw">Height and weight</string>

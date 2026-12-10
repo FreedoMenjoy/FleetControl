@@ -1,5 +1,11 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
+    <string name="fc_help3d_title">Как управлять 3D</string>
+    <string name="fc_help3d_reset">Вернуть к изначальному положению</string>
+    <string name="fc_help3d_fullscreen">Полноэкранный режим</string>
+    <string name="fc_help3d_tap">Нажмите на паллету, чтобы увидеть сведения о ней</string>
+    <string name="fc_help3d_rotate">Тяните пальцем, чтобы вращать схему</string>
+    <string name="fc_help3d_pinch">Щипок двумя пальцами меняет масштаб</string>
     <string name="fc_truck_copy_to_custom">Изменить как свою машину</string>
     <string name="fc_ok">Понятно</string>
     <string name="fc_cancel">Отмена</string>
@@ -442,12 +448,6 @@
     <string name="fc_sheet_order_from">Заказ от %1$s</string>
     <string name="fc_msg_order_saved2">Заказ «%1$s» сохранён в «Заказы»</string>
     <string name="fc_sheet_multi_warn_body">Каждая машина сохранится отдельным заказом во вкладке «Заказы»</string>
-<string name="fc_help3d_title">Как управлять 3D</string>
-    <string name="fc_help3d_rotate">Тяните пальцем, чтобы вращать схему</string>
-    <string name="fc_help3d_reset">Вернуть к изначальному положению</string>
-    <string name="fc_help3d_fullscreen">Полноэкранный режим</string>
-    <string name="fc_help3d_pinch">Щипок двумя пальцами меняет масштаб</string>
-    <string name="fc_help3d_tap">Нажмите на паллету, чтобы увидеть сведения о ней</string>
 <string name="fc_cargo_type_title">Тип паллеты</string>
     <string name="fc_cargo_base">Основание</string>
     <string name="fc_cargo_params_hw">Высота и вес</string>
