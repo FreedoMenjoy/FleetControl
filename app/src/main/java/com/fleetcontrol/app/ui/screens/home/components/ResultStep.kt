@@ -161,14 +161,13 @@ fun ResultStep(
         }
     }
 
-    val applyMode = mode
     FcButton(
         text = when {
             isPlacing -> stringResource(R.string.fc_placing)
-            applyMode == 1 -> stringResource(R.string.fc_place_axle_safe)
+            mode == 1 -> stringResource(R.string.fc_place_axle_safe)
             else -> stringResource(R.string.fc_place_compact)
         },
-        onClick = { onPlace(applyMode) },
+        onClick = { onPlace(mode) },
         enabled = cargo.isNotEmpty(),
         loading = isPlacing,
         icon = FcIcons.Wand,

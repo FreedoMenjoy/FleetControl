@@ -32,7 +32,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -50,6 +51,7 @@ import kotlinx.coroutines.launch
  * Когда содержимое долистано до конца, остаток прокрутки/инерции уходил в сам ModalBottomSheet,
  * и шторка дёргалась. Здесь этот остаток (движение вверх) гасится; свайп вниз для закрытия не затрагивается.
  */
+@Suppress("UNUSED_PARAMETER")
 private val ConsumeEndOverscroll = object : NestedScrollConnection {
     override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset =
         if (available.y < 0f) Offset(0f, available.y) else Offset.Zero
@@ -70,7 +72,9 @@ fun FcBottomSheet(
     val c = FcTheme.colors
     val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
-    val maxHeight = LocalConfiguration.current.screenHeightDp.dp * 0.92f
+    val density = LocalDensity.current
+    val windowHeightPx = LocalWindowInfo.current.containerSize.height
+    val maxHeight = with(density) { windowHeightPx.toDp() } * 0.92f
     val closeDescription = stringResource(R.string.fc_sheet_close)
 
     ModalBottomSheet(

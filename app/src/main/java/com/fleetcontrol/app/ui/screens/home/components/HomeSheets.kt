@@ -325,7 +325,6 @@ private fun ImpossibleSheet(items: List<CargoItem>, onDismiss: () -> Unit) {
 
 @Composable
 fun AxleHelpSheet(onDismiss: () -> Unit) {
-    val c = FcTheme.colors
     FcBottomSheet(
         title = stringResource(R.string.fc_sheet_axle_help_title),
         onDismiss = onDismiss,

@@ -28,7 +28,6 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.CornerRadius
@@ -105,7 +104,7 @@ fun SplashScreen(onFinished: () -> Unit) {
         )
     }
 }
-private fun DrawScope.drawSplash(p: com.fleetcontrol.app.ui.theme.SplashStyle, entry: Float, wave: Float, wheel: Float, road: Float, bob: Float) {
+private fun DrawScope.drawSplash(p: SplashStyle, entry: Float, wave: Float, wheel: Float, road: Float, bob: Float) {
     val w = size.width
     val h = size.height
     val u = w / 100f
@@ -129,7 +128,6 @@ private fun DrawScope.drawSplash(p: com.fleetcontrol.app.ui.theme.SplashStyle, e
     val targetX = (w - truckW) / 2f
     val startX = -truckW - 4 * u
     val x0 = startX + (targetX - startX) * entry
-    val jolt = (bob - 0.5f) * 0.5f * u * (1f - entry * 0.4f)
     drawSpeedLines(p, x0, groundY, u, road, entry)
 
     val layers = listOf(Triple(0.74f, 1.8f, 1.0f), Triple(0.78f, 2.4f, -1.4f), Triple(0.83f, 3.0f, 0.8f))
@@ -150,7 +148,7 @@ private fun DrawScope.drawSplash(p: com.fleetcontrol.app.ui.theme.SplashStyle, e
     }
 }
 
-private fun DrawScope.drawSpeedLines(p: com.fleetcontrol.app.ui.theme.SplashStyle, x0: Float, groundY: Float, u: Float, road: Float, entry: Float) {
+private fun DrawScope.drawSpeedLines(p: SplashStyle, x0: Float, groundY: Float, u: Float, road: Float, entry: Float) {
     val alpha = 0.55f * (1f - entry * 0.3f)
     listOf(-12f to 5f, -17f to 9.5f, -10f to 14f).forEachIndexed { i, (off, up) ->
         val len = (6f + 3f * ((road + i * 0.33f) % 1f)) * u

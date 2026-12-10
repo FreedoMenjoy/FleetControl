@@ -29,7 +29,7 @@ private val NavBarReserved = 84.dp
 @Composable
 fun MainScreen() {
     var currentIndex by rememberSaveable { mutableIntStateOf(0) }
-    val screens = Screen.values()
+    val screens = Screen.entries
     val current = screens[currentIndex]
     val homeViewModel: HomeViewModel = viewModel(factory = AppViewModelProvider.Factory)
 

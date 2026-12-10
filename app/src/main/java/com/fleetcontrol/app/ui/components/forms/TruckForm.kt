@@ -14,6 +14,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -60,8 +61,8 @@ class TruckFormState(truck: Truck, private val locale: Locale) {
     var load by mutableStateOf("")
     var cabinLength by mutableStateOf("1,8")
     var cabinGap by mutableStateOf("0,05")
-    var cabinLengthMm by mutableStateOf(1800)
-    var cabinGapMm by mutableStateOf(50)
+    var cabinLengthMm by mutableIntStateOf(1800)
+    var cabinGapMm by mutableIntStateOf(50)
     var submitted by mutableStateOf(false)
 
     fun updateCabinLength(value: String) {

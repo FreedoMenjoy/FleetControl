@@ -149,7 +149,7 @@ fun CargoStep(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        PalletType.values().forEach { option ->
+                        PalletType.entries.forEach { option ->
                             FcChip(
                                 label = stringResource(option.shortLabelRes()),
                                 selected = form.type == option,

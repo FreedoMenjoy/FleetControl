@@ -24,7 +24,6 @@ import com.fleetcontrol.app.domain.model.TruckLimits
 import com.fleetcontrol.app.domain.model.TruckTemplate
 import com.fleetcontrol.app.ui.common.LocalAppLocale
 import com.fleetcontrol.app.ui.common.UiText
-import com.fleetcontrol.app.ui.common.asString
 import com.fleetcontrol.app.ui.common.formatDecimal1
 import com.fleetcontrol.app.ui.common.formatKg
 import com.fleetcontrol.app.ui.common.formatMeters

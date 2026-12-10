@@ -62,7 +62,6 @@ fun CargoList(
 
 @Composable
 fun ResultPanel(result: PlacementResult, totalPallets: Int) {
-    val ctx = LocalContext.current
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             val mode = stringResource(

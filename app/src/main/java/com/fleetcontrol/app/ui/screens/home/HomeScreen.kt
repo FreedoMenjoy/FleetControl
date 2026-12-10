@@ -15,7 +15,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -49,7 +48,6 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import com.fleetcontrol.app.ui.AppViewModelProvider
 import com.fleetcontrol.app.ui.common.LocalAppLocale
-import com.fleetcontrol.app.ui.common.asString
 import com.fleetcontrol.app.ui.common.Notice
 import com.fleetcontrol.app.ui.common.cargoTitle
 import com.fleetcontrol.app.ui.common.ExportFormat
@@ -81,7 +79,6 @@ import com.fleetcontrol.app.ui.screens.home.components.SaveSuggestedOrdersDialog
 import com.fleetcontrol.app.ui.screens.home.components.TruckPickerSheet
 import com.fleetcontrol.app.ui.screens.home.components.TruckStep
 import com.fleetcontrol.app.ui.theme.FcTheme
-import com.fleetcontrol.app.ui.theme.FcType
 import com.fleetcontrol.app.ui.theme.LocalColorBlindMode
 
 @Composable
@@ -102,7 +99,6 @@ fun HomeScreen(viewModel: HomeViewModel = viewModel(factory = AppViewModelProvid
     LaunchedEffect(step) { scrollState.scrollTo(0) }
     var saveDialogOpen by remember { mutableStateOf(false) }
     var suggestionSaveOpen by remember { mutableStateOf(false) }
-    var exportMenuOpen by remember { mutableStateOf(false) }
     var showBody by rememberSaveable { mutableStateOf(true) }
     var selectedIndex by remember { mutableStateOf<Int?>(null) }
     var pickerOpen by remember { mutableStateOf(false) }

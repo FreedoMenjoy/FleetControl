@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -39,7 +38,6 @@ import com.fleetcontrol.app.R
 import com.fleetcontrol.app.domain.model.SavedOrder
 import com.fleetcontrol.app.ui.AppViewModelProvider
 import com.fleetcontrol.app.ui.common.LocalAppLocale
-import com.fleetcontrol.app.ui.common.asString
 import com.fleetcontrol.app.ui.common.formatDecimal1
 import com.fleetcontrol.app.ui.common.formatKg
 import com.fleetcontrol.app.ui.common.formatMetersMin1
@@ -94,141 +92,141 @@ fun SavedScreen(
     )
 
     Box(Modifier.fillMaxSize()) {
-    SideNotice(notice = notice, onDismiss = viewModel::clearNotice)
-    Column(
-        Modifier
-            .fillMaxSize()
-            .padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        FcTopBar(
-            title = stringResource(R.string.fc_nav_orders),
-            action = if (orders.isNotEmpty()) {
-                {
-                    FcIconButton(
-                        icon = FcIcons.Import,
-                        contentDescription = stringResource(R.string.fc_saved_import),
-                        onClick = pickFile,
-                    )
-                }
-            } else null,
-        )
-
-        if (orders.isEmpty()) {
-            Spacer(Modifier.height(120.dp))
-            FcEmptyState(
-                icon = FcIcons.Orders,
-                title = stringResource(R.string.fc_orders_empty_title),
-                text = stringResource(R.string.fc_orders_empty_text),
-                actionText = stringResource(R.string.fc_orders_import_json),
-                onAction = pickFile,
-                actionIcon = FcIcons.Import,
+        SideNotice(notice = notice, onDismiss = viewModel::clearNotice)
+        Column(
+            Modifier
+                .fillMaxSize()
+                .padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            FcTopBar(
+                title = stringResource(R.string.fc_nav_orders),
+                action = if (orders.isNotEmpty()) {
+                    {
+                        FcIconButton(
+                            icon = FcIcons.Import,
+                            contentDescription = stringResource(R.string.fc_saved_import),
+                            onClick = pickFile,
+                        )
+                    }
+                } else null,
             )
-        } else {
-            LazyColumn(
-                Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(bottom = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                items(orders, key = { it.id }) { order ->
-                    val truck = order.truck
-                    FcAccordionCard(
-                        icon = FcIcons.Orders,
-                        title = order.name,
-                        subtitle = subtitle(order),
-                        expanded = expandedId == order.id,
-                        onToggle = { expandedId = if (expandedId == order.id) null else order.id },
-                        extraAction = {
-                            val renameDescription = stringResource(R.string.fc_orders_rename)
-                            Box(
-                                Modifier
-                                    .size(44.dp)
-                                    .clip(FcShapes.md)
-                                    .clickable(role = Role.Button) { renameTarget = order }
-                                    .semantics { contentDescription = renameDescription },
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Icon(FcIcons.Edit, contentDescription = null, tint = c.textPrimary, modifier = Modifier.size(22.dp))
-                            }
-                        },
-                        params = {
-                            SectionLabel(stringResource(R.string.fc_orders_sec_truck))
-                            FcKeyValueRow(
-                                stringResource(R.string.fc_orders_machine),
-                                truckDisplayName(ctx, truck.name),
-                            )
-                            FcKeyValueRow(
-                                stringResource(R.string.fc_orders_dims),
-                                stringResource(
-                                    R.string.fc_orders_dims_value,
-                                    formatMetersMin1(truck.lengthMm, locale),
-                                    formatMetersMin1(truck.widthMm, locale),
-                                    formatMetersMin1(truck.heightMm, locale),
-                                ),
-                            )
-                            FcKeyValueRow(
-                                stringResource(R.string.fc_kv_payload),
-                                stringResource(R.string.fc_unit_kg, formatThousands(truck.maxLoadKg, locale)),
-                            )
-                            FcKeyValueRow(
-                                stringResource(R.string.fc_kv_volume),
-                                stringResource(R.string.fc_unit_m3, formatDecimal1(truck.volumeM3, locale)),
-                            )
 
-                            SectionLabel(stringResource(R.string.fc_orders_sec_cargo), topPadding = 12.dp)
-                            order.cargo.forEach { item ->
-                                FcKeyValueRowWrap(
-                                    ctx.getString(item.pallet.type.fullLabelRes()),
-                                    ctx.getString(
-                                        R.string.fc_orders_cargo_value,
-                                        item.quantity, item.pallet.lengthMm, item.pallet.widthMm, item.heightMm,
-                                        formatKg(item.weightKg),
+            if (orders.isEmpty()) {
+                Spacer(Modifier.height(120.dp))
+                FcEmptyState(
+                    icon = FcIcons.Orders,
+                    title = stringResource(R.string.fc_orders_empty_title),
+                    text = stringResource(R.string.fc_orders_empty_text),
+                    actionText = stringResource(R.string.fc_orders_import_json),
+                    onAction = pickFile,
+                    actionIcon = FcIcons.Import,
+                )
+            } else {
+                LazyColumn(
+                    Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(bottom = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    items(orders, key = { it.id }) { order ->
+                        val truck = order.truck
+                        FcAccordionCard(
+                            icon = FcIcons.Orders,
+                            title = order.name,
+                            subtitle = subtitle(order),
+                            expanded = expandedId == order.id,
+                            onToggle = { expandedId = if (expandedId == order.id) null else order.id },
+                            extraAction = {
+                                val renameDescription = stringResource(R.string.fc_orders_rename)
+                                Box(
+                                    Modifier
+                                        .size(44.dp)
+                                        .clip(FcShapes.md)
+                                        .clickable(role = Role.Button) { renameTarget = order }
+                                        .semantics { contentDescription = renameDescription },
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Icon(FcIcons.Edit, contentDescription = null, tint = c.textPrimary, modifier = Modifier.size(22.dp))
+                                }
+                            },
+                            params = {
+                                SectionLabel(stringResource(R.string.fc_orders_sec_truck))
+                                FcKeyValueRow(
+                                    stringResource(R.string.fc_orders_machine),
+                                    truckDisplayName(ctx, truck.name),
+                                )
+                                FcKeyValueRow(
+                                    stringResource(R.string.fc_orders_dims),
+                                    stringResource(
+                                        R.string.fc_orders_dims_value,
+                                        formatMetersMin1(truck.lengthMm, locale),
+                                        formatMetersMin1(truck.widthMm, locale),
+                                        formatMetersMin1(truck.heightMm, locale),
                                     ),
                                 )
-                            }
+                                FcKeyValueRow(
+                                    stringResource(R.string.fc_kv_payload),
+                                    stringResource(R.string.fc_unit_kg, formatThousands(truck.maxLoadKg, locale)),
+                                )
+                                FcKeyValueRow(
+                                    stringResource(R.string.fc_kv_volume),
+                                    stringResource(R.string.fc_unit_m3, formatDecimal1(truck.volumeM3, locale)),
+                                )
 
-                            SectionLabel(stringResource(R.string.fc_orders_sec_total), topPadding = 12.dp)
-                            FcKeyValueRow(
-                                stringResource(R.string.fc_orders_pallets_lbl),
-                                stringResource(R.string.fc_orders_pcs, order.totalPallets),
-                            )
-                            FcKeyValueRow(
-                                stringResource(R.string.fc_orders_weight_lbl),
-                                stringResource(R.string.fc_unit_kg, formatThousands(order.totalWeightKg, locale)),
-                            )
-                        },
-                        actions = {
-                            val deleteDescription = stringResource(R.string.fc_saved_delete)
-                            Box(
-                                Modifier
-                                    .size(44.dp)
-                                    .clip(FcShapes.md)
-                                    .border(BorderStroke(1.dp, c.borderDefault), FcShapes.md)
-                                    .clickable(role = Role.Button) { viewModel.delete(order.id) }
-                                    .semantics { contentDescription = deleteDescription },
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Icon(FcIcons.Trash, contentDescription = null, tint = c.textPrimary, modifier = Modifier.size(22.dp))
-                            }
-                            FcButton(
-                                text = stringResource(R.string.fc_export),
-                                onClick = { exportTarget = order },
-                                style = FcButtonStyle.Tonal,
-                                icon = FcIcons.Export,
-                                modifier = Modifier.weight(1f),
-                                wrapText = true,
-                            )
-                            FcButton(
-                                text = stringResource(R.string.fc_orders_open),
-                                onClick = { onOpenOrder(order) },
-                                modifier = Modifier.weight(1f),
-                            )
-                        },
-                    )
+                                SectionLabel(stringResource(R.string.fc_orders_sec_cargo), topPadding = 12.dp)
+                                order.cargo.forEach { item ->
+                                    FcKeyValueRowWrap(
+                                        ctx.getString(item.pallet.type.fullLabelRes()),
+                                        ctx.getString(
+                                            R.string.fc_orders_cargo_value,
+                                            item.quantity, item.pallet.lengthMm, item.pallet.widthMm, item.heightMm,
+                                            formatKg(item.weightKg),
+                                        ),
+                                    )
+                                }
+
+                                SectionLabel(stringResource(R.string.fc_orders_sec_total), topPadding = 12.dp)
+                                FcKeyValueRow(
+                                    stringResource(R.string.fc_orders_pallets_lbl),
+                                    stringResource(R.string.fc_orders_pcs, order.totalPallets),
+                                )
+                                FcKeyValueRow(
+                                    stringResource(R.string.fc_orders_weight_lbl),
+                                    stringResource(R.string.fc_unit_kg, formatThousands(order.totalWeightKg, locale)),
+                                )
+                            },
+                            actions = {
+                                val deleteDescription = stringResource(R.string.fc_saved_delete)
+                                Box(
+                                    Modifier
+                                        .size(44.dp)
+                                        .clip(FcShapes.md)
+                                        .border(BorderStroke(1.dp, c.borderDefault), FcShapes.md)
+                                        .clickable(role = Role.Button) { viewModel.delete(order.id) }
+                                        .semantics { contentDescription = deleteDescription },
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Icon(FcIcons.Trash, contentDescription = null, tint = c.textPrimary, modifier = Modifier.size(22.dp))
+                                }
+                                FcButton(
+                                    text = stringResource(R.string.fc_export),
+                                    onClick = { exportTarget = order },
+                                    style = FcButtonStyle.Tonal,
+                                    icon = FcIcons.Export,
+                                    modifier = Modifier.weight(1f),
+                                    wrapText = true,
+                                )
+                                FcButton(
+                                    text = stringResource(R.string.fc_orders_open),
+                                    onClick = { onOpenOrder(order) },
+                                    modifier = Modifier.weight(1f),
+                                )
+                            },
+                        )
+                    }
                 }
             }
         }
-    }
 
     }
 

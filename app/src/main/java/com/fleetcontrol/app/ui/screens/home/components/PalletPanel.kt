@@ -83,7 +83,7 @@ fun PalletPanel(
             Text(stringResource(R.string.fc_pallets_title), style = MaterialTheme.typography.titleMedium)
 
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                PalletType.values().forEach { option ->
+                PalletType.entries.forEach { option ->
                     SelectButton(
                         text = stringResource(option.shortLabelRes()),
                         selected = type == option,
