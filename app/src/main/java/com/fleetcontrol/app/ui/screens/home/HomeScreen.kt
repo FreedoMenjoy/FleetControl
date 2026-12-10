@@ -98,6 +98,8 @@ fun HomeScreen(viewModel: HomeViewModel = viewModel(factory = AppViewModelProvid
     val exporter = rememberOrderExporter { viewModel.showNotice(it) }
 
     var step by rememberSaveable { mutableIntStateOf(0) }
+    val scrollState = rememberScrollState()
+    LaunchedEffect(step) { scrollState.scrollTo(0) }
     var saveDialogOpen by remember { mutableStateOf(false) }
     var suggestionSaveOpen by remember { mutableStateOf(false) }
     var exportMenuOpen by remember { mutableStateOf(false) }
@@ -190,7 +192,7 @@ fun HomeScreen(viewModel: HomeViewModel = viewModel(factory = AppViewModelProvid
         Column(
             Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scrollState)
                 .imePadding(),
         ) {
             HomeViewport(
@@ -414,147 +416,147 @@ fun HomeScreen(viewModel: HomeViewModel = viewModel(factory = AppViewModelProvid
             }
         }
 
-    if (step == 2) {
-        removedItem?.let { item ->
-            Box(Modifier.fillMaxSize()) {
-                FcSnackbar(
-                    message = stringResource(R.string.fc_snack_removed, cargoTitle(LocalContext.current, item)),
-                    action = stringResource(R.string.fc_snack_undo),
-                    onAction = {
-                        viewModel.addCargo(item)
-                        removedItem = null
-                        placeByMode(lastAppliedMode)
-                    },
-                    onTimeout = { removedItem = null },
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
-                )
+        if (step == 2) {
+            removedItem?.let { item ->
+                Box(Modifier.fillMaxSize()) {
+                    FcSnackbar(
+                        message = stringResource(R.string.fc_snack_removed, cargoTitle(LocalContext.current, item)),
+                        action = stringResource(R.string.fc_snack_undo),
+                        onAction = {
+                            viewModel.addCargo(item)
+                            removedItem = null
+                            placeByMode(lastAppliedMode)
+                        },
+                        onTimeout = { removedItem = null },
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
+                    )
+                }
             }
         }
-    }
 
-    if (pickerOpen) {
-        TruckPickerSheet(
-            currentTruck = state.truck,
-            currentIsCustom = state.isCustomTruck || edited,
-            templates = truckTemplates,
-            onSelect = { truck, fromTemplate ->
-                if (fromTemplate) viewModel.applyCustomTruck(truck) else viewModel.selectTruck(truck)
-            },
-            onEditAsCustom = { truck ->
-                viewModel.selectTruck(truck)
-                viewModel.copyTruckToCustom()
-            },
-            onDismiss = { pickerOpen = false },
-        )
-    }
-
-    if (axleHelpOpen) AxleHelpSheet(onDismiss = { axleHelpOpen = false })
-
-    pendingTemplateTruck?.let { built ->
-        FcNameSheet(
-            title = stringResource(R.string.fc_template_name_title),
-            label = stringResource(R.string.fc_sheet_order_name),
-            initial = "",
-            placeholder = "$templatePrefix N",
-            allowBlank = true,
-            onSave = { name ->
-                viewModel.saveTruckAsTemplate(name, built, templatePrefix)
-                pendingTemplateTruck = null
-            },
-            onDismiss = { pendingTemplateTruck = null },
-        )
-    }
-
-    pendingPalletTemplate?.let { p ->
-        FcNameSheet(
-            title = stringResource(R.string.fc_template_name_title),
-            label = stringResource(R.string.fc_sheet_order_name),
-            initial = "",
-            placeholder = "$templatePrefix N",
-            allowBlank = true,
-            onSave = { name ->
-                viewModel.savePalletAsTemplate(
-                    name, p.lengthMm, p.widthMm, p.heightMm, p.weightKg, p.stacking, p.canBePlacedOnTop, templatePrefix,
-                )
-                pendingPalletTemplate = null
-            },
-            onDismiss = { pendingPalletTemplate = null },
-        )
-    }
-
-    state.suggestion?.let { suggestion ->
-        SuggestionSheet(
-            suggestion = suggestion,
-            onApply = viewModel::acceptSuggestion,
-            onApplyAxleAlternative = viewModel::acceptAxleAlternative,
-            onSaveOrders = { suggestionSaveOpen = true },
-            onDismiss = viewModel::dismissSuggestion,
-        )
-    }
-
-    if (exportOpen) {
-        val total = state.cargo.sumOf { it.quantity }
-        val truckName = state.truck.name?.takeIf { it.isNotBlank() }?.let { truckDisplayName(ctx, it) + ", " }.orEmpty()
-        ExportSheet(
-            title = orderDateName() + ", " + palletsText(total),
-            subtitle = truckName + truckDims(state.truck),
-            onSave = { format ->
-                val order = viewModel.currentOrder(orderDateName())
-                if (format == 0) exporter.save(order, ExportFormat.PDF) else exporter.save(order, ExportFormat.JSON)
-            },
-            onShare = { format ->
-                val order = viewModel.currentOrder(orderDateName())
-                if (format == 0) exporter.share(order, ExportFormat.PDF) else exporter.share(order, ExportFormat.JSON)
-            },
-            onDismiss = { exportOpen = false },
-        )
-    }
-
-    if (suggestionSaveOpen) {
-        val suggestedCount = when (val result = state.suggestion?.result) {
-            is TruckSuggestion.Single -> 1
-            is TruckSuggestion.Multiple -> result.trucks.size
-            is TruckSuggestion.AxleAlternatives -> result.trucks.size
-            is TruckSuggestion.Impossible, null -> 0
-        }
-        if (suggestedCount > 0) {
-            val defaults = remember(suggestedCount, orderPrefix) {
-                (1..suggestedCount).map { OrderNaming.defaultTruckName(orderPrefix, it) }
-            }
-            SaveSuggestedOrdersDialog(
-                count = suggestedCount,
-                defaultNames = defaults,
-                onSave = { names ->
-                    viewModel.saveSuggestionOrders(names, orderPrefix)
-                    suggestionSaveOpen = false
+        if (pickerOpen) {
+            TruckPickerSheet(
+                currentTruck = state.truck,
+                currentIsCustom = state.isCustomTruck || edited,
+                templates = truckTemplates,
+                onSelect = { truck, fromTemplate ->
+                    if (fromTemplate) viewModel.applyCustomTruck(truck) else viewModel.selectTruck(truck)
                 },
-                onDismiss = { suggestionSaveOpen = false },
+                onEditAsCustom = { truck ->
+                    viewModel.selectTruck(truck)
+                    viewModel.copyTruckToCustom()
+                },
+                onDismiss = { pickerOpen = false },
+            )
+        }
+
+        if (axleHelpOpen) AxleHelpSheet(onDismiss = { axleHelpOpen = false })
+
+        pendingTemplateTruck?.let { built ->
+            FcNameSheet(
+                title = stringResource(R.string.fc_template_name_title),
+                label = stringResource(R.string.fc_sheet_order_name),
+                initial = "",
+                placeholder = "$templatePrefix N",
+                allowBlank = true,
+                onSave = { name ->
+                    viewModel.saveTruckAsTemplate(name, built, templatePrefix)
+                    pendingTemplateTruck = null
+                },
+                onDismiss = { pendingTemplateTruck = null },
+            )
+        }
+
+        pendingPalletTemplate?.let { p ->
+            FcNameSheet(
+                title = stringResource(R.string.fc_template_name_title),
+                label = stringResource(R.string.fc_sheet_order_name),
+                initial = "",
+                placeholder = "$templatePrefix N",
+                allowBlank = true,
+                onSave = { name ->
+                    viewModel.savePalletAsTemplate(
+                        name, p.lengthMm, p.widthMm, p.heightMm, p.weightKg, p.stacking, p.canBePlacedOnTop, templatePrefix,
+                    )
+                    pendingPalletTemplate = null
+                },
+                onDismiss = { pendingPalletTemplate = null },
+            )
+        }
+
+        state.suggestion?.let { suggestion ->
+            SuggestionSheet(
+                suggestion = suggestion,
+                onApply = viewModel::acceptSuggestion,
+                onApplyAxleAlternative = viewModel::acceptAxleAlternative,
+                onSaveOrders = { suggestionSaveOpen = true },
+                onDismiss = viewModel::dismissSuggestion,
+            )
+        }
+
+        if (exportOpen) {
+            val total = state.cargo.sumOf { it.quantity }
+            val truckName = state.truck.name?.takeIf { it.isNotBlank() }?.let { truckDisplayName(ctx, it) + ", " }.orEmpty()
+            ExportSheet(
+                title = orderDateName() + ", " + palletsText(total),
+                subtitle = truckName + truckDims(state.truck),
+                onSave = { format ->
+                    val order = viewModel.currentOrder(orderDateName())
+                    if (format == 0) exporter.save(order, ExportFormat.PDF) else exporter.save(order, ExportFormat.JSON)
+                },
+                onShare = { format ->
+                    val order = viewModel.currentOrder(orderDateName())
+                    if (format == 0) exporter.share(order, ExportFormat.PDF) else exporter.share(order, ExportFormat.JSON)
+                },
+                onDismiss = { exportOpen = false },
+            )
+        }
+
+        if (suggestionSaveOpen) {
+            val suggestedCount = when (val result = state.suggestion?.result) {
+                is TruckSuggestion.Single -> 1
+                is TruckSuggestion.Multiple -> result.trucks.size
+                is TruckSuggestion.AxleAlternatives -> result.trucks.size
+                is TruckSuggestion.Impossible, null -> 0
+            }
+            if (suggestedCount > 0) {
+                val defaults = remember(suggestedCount, orderPrefix) {
+                    (1..suggestedCount).map { OrderNaming.defaultTruckName(orderPrefix, it) }
+                }
+                SaveSuggestedOrdersDialog(
+                    count = suggestedCount,
+                    defaultNames = defaults,
+                    onSave = { names ->
+                        viewModel.saveSuggestionOrders(names, orderPrefix)
+                        suggestionSaveOpen = false
+                    },
+                    onDismiss = { suggestionSaveOpen = false },
+                )
+            }
+        }
+
+        if (saveDialogOpen) {
+            SaveOrdersSheet(
+                title = stringResource(R.string.fc_order_name_title),
+                intro = stringResource(R.string.fc_sheet_save_order_intro),
+                entries = listOf(
+                    SaveOrderEntry(
+                        label = stringResource(R.string.fc_sheet_order_name),
+                        helper = stringResource(
+                            R.string.fc_sheet_order_helper_single,
+                            truckDims(state.truck), palletsText(state.cargo.sumOf { it.quantity }),
+                        ),
+                    ),
+                ),
+                placeholder = "$orderPrefix N",
+                onSave = { names ->
+                    viewModel.saveCurrentOrder(names.firstOrNull().orEmpty(), orderPrefix)
+                    saveDialogOpen = false
+                },
+                onDismiss = { saveDialogOpen = false },
             )
         }
     }
-
-    if (saveDialogOpen) {
-        SaveOrdersSheet(
-            title = stringResource(R.string.fc_order_name_title),
-            intro = stringResource(R.string.fc_sheet_save_order_intro),
-            entries = listOf(
-                SaveOrderEntry(
-                    label = stringResource(R.string.fc_sheet_order_name),
-                    helper = stringResource(
-                        R.string.fc_sheet_order_helper_single,
-                        truckDims(state.truck), palletsText(state.cargo.sumOf { it.quantity }),
-                    ),
-                ),
-            ),
-            placeholder = "$orderPrefix N",
-            onSave = { names ->
-                viewModel.saveCurrentOrder(names.firstOrNull().orEmpty(), orderPrefix)
-                saveDialogOpen = false
-            },
-            onDismiss = { saveDialogOpen = false },
-        )
-    }
-}
 }
