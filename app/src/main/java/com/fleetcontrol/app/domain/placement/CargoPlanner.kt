@@ -14,7 +14,7 @@ import kotlin.random.Random
 
 object CargoPlanner {
 
-    private const val RANDOM_ORDERS_COMPACT = 30
+    private const val RANDOM_ORDERS_COMPACT = 100
     private const val RANDOM_ORDERS_AXLE = 150
     private val OFFSET_STEPS = listOf(0.0, 0.25, 0.5, 0.75, 1.0)
 
@@ -212,11 +212,20 @@ object CargoPlanner {
             .thenByDescending { it.heightMm }
             .thenBy { it.bottom.id }
 
-    internal fun orderVariants(stacks: List<Stack>): List<List<Stack>> = listOf(
-        stacks.sortedWith(compactOrder),
-        stacks.sortedWith(compareByDescending<Stack> { it.longSide }.thenByDescending { it.shortSide }),
-        stacks.sortedByDescending { it.weightKg },
-    )
+    internal fun orderVariants(stacks: List<Stack>): List<List<Stack>> {
+        val variants = mutableListOf(
+            stacks.sortedWith(compactOrder),
+            stacks.sortedWith(compareByDescending<Stack> { it.longSide }.thenByDescending { it.shortSide }),
+            stacks.sortedWith(compareByDescending<Stack> { it.shortSide }.thenByDescending { it.longSide }),
+            stacks.sortedByDescending { it.weightKg },
+            stacks.sortedBy { it.weightKg },
+        )
+        // Different item orders can produce very different MaxRects layouts.
+        // Keep the seed fixed so the suggested truck is reproducible.
+        val random = Random(19)
+        repeat(40) { variants += stacks.shuffled(random) }
+        return variants.distinctBy { order -> order.joinToString("|") { it.bottom.id } }
+    }
 
     internal fun fitsFloor(stacks: List<Stack>, lengthMm: Int, widthMm: Int, heuristic: FitHeuristic): Boolean {
         val packer = MaxRectsPacker(lengthMm, widthMm)
@@ -244,7 +253,7 @@ object CargoPlanner {
         val random = Random(7)
         repeat(RANDOM_ORDERS_COMPACT) {
             val order = stacks.shuffled(random)
-            for (h in listOf(FitHeuristic.SHORT_SIDE, FitHeuristic.AREA)) {
+            for (h in FitHeuristic.entries) {
                 val layout = packMaxRects(truck, order, 0, h)
                 if (layout.isBetterThan(best)) best = layout
             }

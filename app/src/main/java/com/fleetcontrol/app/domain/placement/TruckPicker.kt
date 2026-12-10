@@ -35,15 +35,14 @@ object TruckPicker {
     private const val MIN_HEIGHT_MM = TruckLimits.MIN_HEIGHT_MM
     private const val MIN_LOAD_KG = TruckLimits.MIN_LOAD_KG
 
-    private const val LENGTH_STEP_MM = 100
-    private const val WIDTH_STEP_MM = 50
+    // Search in small increments: coarse steps can skip a materially cheaper body size.
+    private const val WIDTH_STEP_MM = 10
     private const val HEIGHT_STEP_MM = 100
     private const val LOAD_STEP_KG = 500.0
 
-    private const val AREA_TOLERANCE = 0.02
     private const val MAX_TRUCKS = 500
 
-    private val QUICK_HEURISTICS = listOf(FitHeuristic.SHORT_SIDE, FitHeuristic.AREA, FitHeuristic.FRONT)
+    private val QUICK_HEURISTICS = FitHeuristic.entries
 
     fun suggest(cargo: List<CargoItem>): TruckSuggestion {
         if (cargo.isEmpty()) {
@@ -61,13 +60,13 @@ object TruckPicker {
     ): TruckSuggestion.AxleAlternatives {
         val candidateTrucks = TruckPresets.all.filterNot { candidate ->
             currentTruck != null && (
-                candidate.name == currentTruck.name ||
-                    (candidate.lengthMm == currentTruck.lengthMm &&
-                        candidate.widthMm == currentTruck.widthMm &&
-                        candidate.heightMm == currentTruck.heightMm &&
-                        candidate.maxLoadKg == currentTruck.maxLoadKg &&
-                        candidate.axles == currentTruck.axles)
-                )
+                    candidate.name == currentTruck.name ||
+                            (candidate.lengthMm == currentTruck.lengthMm &&
+                                    candidate.widthMm == currentTruck.widthMm &&
+                                    candidate.heightMm == currentTruck.heightMm &&
+                                    candidate.maxLoadKg == currentTruck.maxLoadKg &&
+                                    candidate.axles == currentTruck.axles)
+                    )
         }
         val candidates = candidateTrucks.map { truck ->
             val result = CargoPlanner.plan(truck, cargo, PlacementMode.AXLE_SAFE)
@@ -81,8 +80,8 @@ object TruckPicker {
         )
         val safe = candidates.filter { (_, result, _) ->
             result.notPlacedCount == 0 &&
-                PlacementWarning.OVER_CAPACITY !in result.warnings &&
-                !result.hasOverload
+                    PlacementWarning.OVER_CAPACITY !in result.warnings &&
+                    !result.hasOverload
         }
         val selected = if (safe.size >= 2) safe.take(2) else candidates.take(2)
         return TruckSuggestion.AxleAlternatives(
@@ -94,9 +93,9 @@ object TruckPicker {
     private fun canTravelAlone(item: CargoItem): Boolean {
         val p = item.pallet
         return item.weightKg <= TruckLimits.MAX_LOAD_KG &&
-            item.heightMm <= TruckLimits.MAX_HEIGHT_MM &&
-            minOf(p.lengthMm, p.widthMm) <= TruckLimits.MAX_WIDTH_MM &&
-            max(p.lengthMm, p.widthMm) <= TruckLimits.MAX_LENGTH_MM
+                item.heightMm <= TruckLimits.MAX_HEIGHT_MM &&
+                minOf(p.lengthMm, p.widthMm) <= TruckLimits.MAX_WIDTH_MM &&
+                max(p.lengthMm, p.widthMm) <= TruckLimits.MAX_LENGTH_MM
     }
 
     private fun roundUp(value: Int, step: Int): Int = (value + step - 1) / step * step
@@ -114,17 +113,21 @@ object TruckPicker {
 
     private fun minLength(stacks: List<CargoPlanner.Stack>, width: Int): Int? {
         if (!floorFits(stacks, TruckLimits.MAX_LENGTH_MM, width)) return null
+
+        // Binary search the actual millimetre length instead of rounding to 100 mm.
+        // Pallets may be rotated independently by MaxRectsPacker.
         val totalArea = stacks.sumOf { it.footprintArea }
         val areaBound = ceil(totalArea.toDouble() / width).toInt()
-        val sideBound = stacks.maxOf { it.longSide }.coerceAtMost(TruckLimits.MAX_LENGTH_MM)
-        var lo = roundUp(max(MIN_LENGTH_MM, max(areaBound, sideBound)), LENGTH_STEP_MM) / LENGTH_STEP_MM
-        var hi = TruckLimits.MAX_LENGTH_MM / LENGTH_STEP_MM
+        val sideBound = stacks.maxOf { it.shortSide }.coerceAtMost(TruckLimits.MAX_LENGTH_MM)
+        var lo = max(MIN_LENGTH_MM, max(areaBound, sideBound))
+        var hi = TruckLimits.MAX_LENGTH_MM
         if (lo > hi) return null
+
         while (lo < hi) {
-            val mid = (lo + hi) / 2
-            if (floorFits(stacks, mid * LENGTH_STEP_MM, width)) hi = mid else lo = mid + 1
+            val mid = lo + (hi - lo) / 2
+            if (floorFits(stacks, mid, width)) hi = mid else lo = mid + 1
         }
-        return lo * LENGTH_STEP_MM
+        return lo
     }
 
     private fun verify(size: TruckSize, cargo: List<CargoItem>): Boolean {
@@ -143,32 +146,40 @@ object TruckPicker {
         val load = roundUp(max(totalWeight, MIN_LOAD_KG), LOAD_STEP_KG).coerceAtMost(TruckLimits.MAX_LOAD_KG)
         val minWidth = max(MIN_WIDTH_MM, roundUp(stacks.maxOf { it.shortSide }, WIDTH_STEP_MM))
 
-        var bestLength = -1
-        var bestWidth = -1
+        // Evaluate every width independently. Previously only the single best floor-area
+        // candidate was verified; if its concrete CargoPlanner layout failed, the code
+        // lengthened that one body and never reconsidered a wider, cheaper arrangement.
+        var best: TruckSize? = null
         var width = minWidth
         while (width <= TruckLimits.MAX_WIDTH_MM) {
-            val length = minLength(stacks, width)
-            if (length != null) {
-                val area = length.toLong() * width
-                val bestArea = if (bestLength < 0) Long.MAX_VALUE else bestLength.toLong() * bestWidth
-                val clearlyBetter = area < bestArea * (1 - AREA_TOLERANCE)
-                val similarButShorter = area <= bestArea * (1 + AREA_TOLERANCE) && length < bestLength
-                if (bestLength < 0 || clearlyBetter || similarButShorter) {
-                    bestLength = length
-                    bestWidth = width
+            val minLength = minLength(stacks, width)
+            if (minLength != null) {
+                // Check the real placement engine at this exact size. If its selected
+                // arrangement needs a little more room, grow only this width candidate.
+                var length = minLength
+                while (length <= TruckLimits.MAX_LENGTH_MM) {
+                    val candidate = TruckSize(length, width, height, load)
+                    if (verify(candidate, cargo)) {
+                        val current = best
+                        val candidateVolume = length.toLong() * width * height
+                        val currentVolume = current?.let {
+                            it.lengthMm.toLong() * it.widthMm * it.heightMm
+                        } ?: Long.MAX_VALUE
+                        if (current == null ||
+                            candidateVolume < currentVolume ||
+                            (candidateVolume == currentVolume && length < current.lengthMm)
+                        ) {
+                            best = candidate
+                        }
+                        break
+                    }
+                    // A failed concrete layout does not invalidate other widths.
+                    length += 10
                 }
             }
             width += WIDTH_STEP_MM
         }
-        if (bestLength < 0) return null
-
-        var length = bestLength
-        while (length <= TruckLimits.MAX_LENGTH_MM) {
-            val size = TruckSize(length, bestWidth, height, load)
-            if (verify(size, cargo)) return size
-            length += LENGTH_STEP_MM
-        }
-        return null
+        return best
     }
 
     private fun fitsMaxTruck(cargo: List<CargoItem>): Boolean {

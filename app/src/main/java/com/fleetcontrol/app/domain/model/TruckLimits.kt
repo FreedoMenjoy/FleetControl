@@ -4,12 +4,12 @@ object TruckLimits {
     const val MIN_LENGTH_MM = 1_800
     const val MAX_LENGTH_MM = 20_000
     const val MIN_WIDTH_MM = 1_500
-    const val MAX_WIDTH_MM = 2_600
+    const val MAX_WIDTH_MM = 2_450
     const val MIN_HEIGHT_MM = 1_400
     const val MAX_HEIGHT_MM = 3_200
     const val MIN_LOAD_KG = 500.0
     const val MAX_LOAD_KG = 44_000.0
-    const val REFRIGERATED_WIDTH_MM = 2_550
+    const val REFRIGERATED_WIDTH_MM = 2_450
 
     fun isWithin(lengthMm: Int, widthMm: Int, heightMm: Int, maxLoadKg: Double): Boolean =
         lengthMm in MIN_LENGTH_MM..MAX_LENGTH_MM &&
