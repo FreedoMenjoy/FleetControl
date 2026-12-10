@@ -53,7 +53,7 @@ data class AxleDraft(
 
 private fun metersToMm(text: String): Int = ((text.toDoubleLoose() ?: error("invalid number")) * 1000).roundToInt()
 
-class TruckFormState(truck: Truck, locale: Locale) {
+class TruckFormState(truck: Truck, private val locale: Locale) {
     var length by mutableStateOf("")
     var width by mutableStateOf("")
     var height by mutableStateOf("")
@@ -109,11 +109,11 @@ class TruckFormState(truck: Truck, locale: Locale) {
     fun loadIssue(): FieldIssue? = rules.load.check(load)
     fun cabinLengthIssue(): FieldIssue? {
         val v = cabinLength.toDoubleLoose() ?: return FieldIssue(uiText(R.string.fc_err_required), false)
-        return if (v !in 1.8..4.0) FieldIssue(uiText(R.string.fc_cabin_length_error), true) else null
+        return if (v !in 1.8..4.0) FieldIssue(uiText(R.string.fc_home_cabin_length_error), true) else null
     }
     fun cabinGapIssue(): FieldIssue? {
         val v = cabinGap.toDoubleLoose() ?: return FieldIssue(uiText(R.string.fc_err_required), false)
-        return if (v !in 0.02..2.0) FieldIssue(uiText(R.string.fc_cabin_gap_error), true) else null
+        return if (v !in 0.02..2.0) FieldIssue(uiText(R.string.fc_home_cabin_gap_error), true) else null
     }
 
     fun positionIssue(index: Int): FieldIssue? {
@@ -123,15 +123,22 @@ class TruckFormState(truck: Truck, locale: Locale) {
             ?: return FieldIssue(uiText(R.string.fc_err_required), false)
         val cabLen = cabinLength.toDoubleLoose()?.let { (it * 1000).roundToInt() } ?: 1800
         val cabGapMm = cabinGap.toDoubleLoose()?.let { (it * 1000).roundToInt() } ?: 50
-        val firstMin = -(cabLen + cabGapMm)
+        val firstMin = -(cabLen - 700)
         val firstMax = -(cabGapMm + AxleLimits.FIRST_AXLE_CLEARANCE_MM)
         if (index == 0 && mm !in firstMin..firstMax) {
-            return FieldIssue(uiText(R.string.fc_axle_first_position_error), true)
+            return FieldIssue(
+                uiText(R.string.fc_axle_first_position_error, formatMeters(firstMin, locale), formatMeters(firstMax, locale)),
+                true,
+            )
         }
         if (index > 0) {
             val bodyLength = length.toDoubleLoose()?.let { (it * 1000).roundToInt() }
-            if (mm < 0 || (bodyLength != null && mm > bodyLength - AxleLimits.REAR_AXLE_END_CLEARANCE_MM)) {
-                return FieldIssue(uiText(R.string.fc_axle_body_position_error), true)
+            if (mm < 0) return FieldIssue(uiText(R.string.fc_axle_body_position_negative_error), true)
+            if (bodyLength != null && mm > bodyLength - AxleLimits.REAR_AXLE_END_CLEARANCE_MM) {
+                return FieldIssue(
+                    uiText(R.string.fc_axle_body_position_error, formatMeters(bodyLength - AxleLimits.REAR_AXLE_END_CLEARANCE_MM, locale)),
+                    true,
+                )
             }
             val previous = axleRows[index - 1].position.toDoubleLoose()?.let { (it * 1000).roundToInt() }
             if (previous != null && mm - previous !in AxleLimits.MIN_DISTANCE_MM..AxleLimits.MAX_DISTANCE_MM) {
@@ -146,54 +153,42 @@ class TruckFormState(truck: Truck, locale: Locale) {
         rules.axleLoad.check(row.emptyLoad)?.let { return it }
         val empty = row.emptyLoad.toDoubleLoose()
         val max = row.maxLoad.toDoubleLoose()
-        return if (empty != null && max != null && empty > max) FieldIssue(uiText(R.string.fc_err_empty_gt_max), true) else null
+        return if (empty != null && max != null && empty > max) {
+            FieldIssue(uiText(R.string.fc_err_empty_gt_max, formatKg(max)), true)
+        } else null
     }
 
     fun maxIssue(index: Int): FieldIssue? = rules.axleLoad.check(axleRows[index].maxLoad)
 
     fun isValid(): Boolean {
         submitted = true
-        val dimensionsOk = lengthIssue() == null && widthIssue() == null && heightIssue() == null && loadIssue() == null && cabinLengthIssue() == null && cabinGapIssue() == null
+        val cabinOk = axleRows.isEmpty() || (cabinLengthIssue() == null && cabinGapIssue() == null)
+        val dimensionsOk = lengthIssue() == null && widthIssue() == null && heightIssue() == null && loadIssue() == null && cabinOk
         val axlesOk = (axleRows.isEmpty() || axleRows.size in 2..AxleLimits.MAX_AXLES) && axleRows.indices.all { positionIssue(it) == null && emptyIssue(it) == null && maxIssue(it) == null }
         return dimensionsOk && axlesOk
     }
 
     fun validateAxles() {
+        submitted = true
         if (axleRows.isEmpty()) return
         if (axleRows.size < 2) throw FormError(uiText(R.string.fc_err_axles_min))
         if (axleRows.size > AxleLimits.MAX_AXLES) throw FormError(uiText(R.string.fc_axle_limit))
-        val entries = axleRows.mapIndexed { index, row ->
-            val position = row.position.toDoubleLoose()
-                ?: throw FormError(uiText(R.string.fc_err_required))
-            val empty = row.emptyLoad.toDoubleLoose()
-                ?: throw FormError(uiText(R.string.fc_err_required))
-            val max = row.maxLoad.toDoubleLoose()
-                ?: throw FormError(uiText(R.string.fc_err_required))
+        if (cabinLengthIssue() != null || cabinGapIssue() != null || axleRows.indices.any {
+                positionIssue(it) != null || emptyIssue(it) != null || maxIssue(it) != null
+            }) {
+            throw FormError(uiText(R.string.fc_err_check_values))
+        }
+        val entries = axleRows.map { row ->
+            val position = row.position.toDoubleLoose() ?: throw FormError(uiText(R.string.fc_err_required))
+            val empty = row.emptyLoad.toDoubleLoose() ?: throw FormError(uiText(R.string.fc_err_required))
+            val max = row.maxLoad.toDoubleLoose() ?: throw FormError(uiText(R.string.fc_err_required))
             AxleLayout.Entry((position * 1000).roundToInt(), row.wheelsPerSide, empty, max)
         }
         AxleLayout.build(entries)
     }
 
-    fun buildBody(base: Truck): Truck {
-        val edited = build()
-        return base.copy(
-            lengthMm = edited.lengthMm,
-            widthMm = edited.widthMm,
-            heightMm = edited.heightMm,
-            maxLoadKg = edited.maxLoadKg,
-            axles = edited.axles,
-        )
-    }
-
-    fun buildCabin(base: Truck): Truck {
-        val lengthMm = metersToMm(cabinLength)
-        val gapMm = metersToMm(cabinGap)
-        if (lengthMm !in 1800..4000) throw FormError(uiText(R.string.fc_cabin_length_error))
-        if (gapMm !in 20..2000) throw FormError(uiText(R.string.fc_cabin_gap_error))
-        return base.copy(cabinLengthMm = lengthMm, cabinGapMm = gapMm)
-    }
-
     fun build(): Truck {
+        if (!isValid()) throw FormError(uiText(R.string.fc_err_check_values))
         val axles = if (axleRows.isEmpty()) {
             emptyList()
         } else {
@@ -215,8 +210,12 @@ class TruckFormState(truck: Truck, locale: Locale) {
             maxLoadKg = load.toDoubleLoose() ?: error("invalid number"),
             name = null,
             axles = axles,
-            cabinLengthMm = metersToMm(cabinLength),
-            cabinGapMm = metersToMm(cabinGap),
+            cabinLengthMm = if (axleRows.isEmpty()) {
+                cabinLength.toDoubleLoose()?.takeIf { it in 1.8..4.0 }?.let { (it * 1000).roundToInt() } ?: 1800
+            } else metersToMm(cabinLength),
+            cabinGapMm = if (axleRows.isEmpty()) {
+                cabinGap.toDoubleLoose()?.takeIf { it in 0.02..2.0 }?.let { (it * 1000).roundToInt() } ?: 50
+            } else metersToMm(cabinGap),
         )
     }
 }

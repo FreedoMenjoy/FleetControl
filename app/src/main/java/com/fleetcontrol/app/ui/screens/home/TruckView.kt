@@ -19,7 +19,7 @@ import com.fleetcontrol.app.domain.model.PlacedCargo
 import com.fleetcontrol.app.domain.model.Truck
 import com.fleetcontrol.app.ui.render.AxleDraw
 import com.fleetcontrol.app.ui.render.HitRegions
-import com.fleetcontrol.app.ui.render.SceneStyle
+import com.fleetcontrol.app.ui.theme.SceneStyle
 import com.fleetcontrol.app.ui.render.drawTruckScene
 import com.fleetcontrol.app.ui.theme.LocalColorBlindMode
 

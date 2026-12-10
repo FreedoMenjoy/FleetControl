@@ -35,7 +35,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fleetcontrol.app.R
 import com.fleetcontrol.app.domain.model.CargoItem
+import com.fleetcontrol.app.domain.model.AxleLimits
 import com.fleetcontrol.app.domain.model.Truck
+import com.fleetcontrol.app.domain.model.TruckPresets
 import com.fleetcontrol.app.domain.placement.TruckSuggestion
 import com.fleetcontrol.app.domain.util.OrderNaming
 import com.fleetcontrol.app.ui.common.formatKg
@@ -60,6 +62,7 @@ import com.fleetcontrol.app.ui.components.SideNotice
 import com.fleetcontrol.app.ui.components.FcSegmented
 import com.fleetcontrol.app.ui.components.FcNameSheet
 import com.fleetcontrol.app.ui.components.FcPalletInfoCard
+import com.fleetcontrol.app.ui.components.forms.AxleDraft
 import com.fleetcontrol.app.ui.components.forms.TruckFormState
 import com.fleetcontrol.app.ui.icons.FcIcons
 import com.fleetcontrol.app.ui.render.cargoColor
@@ -138,6 +141,10 @@ fun HomeScreen(viewModel: HomeViewModel = viewModel(factory = AppViewModelProvid
 
     fun applyTruck(): Boolean {
         if (!edited && !state.isCustomTruck) return true
+        if (!form.isValid()) {
+            viewModel.showNotice(com.fleetcontrol.app.ui.common.uiText(R.string.fc_err_check_values), isError = true)
+            return false
+        }
         return runCatching { form.build() }.fold(
             onSuccess = { viewModel.applyCustomTruck(it); true },
             onFailure = { viewModel.showNotice(it.toUiText(), isError = true); false },
@@ -149,6 +156,10 @@ fun HomeScreen(viewModel: HomeViewModel = viewModel(factory = AppViewModelProvid
     }
 
     fun goToResult() {
+        if (!cargoForm.isValid()) {
+            viewModel.showNotice(com.fleetcontrol.app.ui.common.uiText(R.string.fc_err_check_values), isError = true)
+            return
+        }
         if (state.cargo.isNotEmpty()) {
             val applied = mode
             lastAppliedMode = applied
@@ -193,7 +204,7 @@ fun HomeScreen(viewModel: HomeViewModel = viewModel(factory = AppViewModelProvid
                 onPalletTap = { selectedIndex = it },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(296.dp),
+                    .height(200.dp),
             )
 
             Surface(
@@ -231,9 +242,12 @@ fun HomeScreen(viewModel: HomeViewModel = viewModel(factory = AppViewModelProvid
                         ),
                         selectedIndex = step,
                         onSelect = { target ->
-
                             if (step == 0 && target != 0 && !applyTruck()) return@FcSegmented
-                            step = target
+                            if (target == 2 && step != 2) {
+                                goToResult()
+                            } else {
+                                step = target
+                            }
                         },
                         numbered = true,
                     )
@@ -250,22 +264,26 @@ fun HomeScreen(viewModel: HomeViewModel = viewModel(factory = AppViewModelProvid
                                 if (!edited && !state.isCustomTruck) viewModel.copyTruckToCustom() else edited = true
                             },
                             onAllTrucks = { pickerOpen = true },
-                            onToCargo = { if (applyTruck()) step = 1 },
+                            onToCargo = {
+                                val fallbackTruck = TruckPresets.all.first { it.name == "Грузовик 5 т" }
+                                viewModel.selectTruck(fallbackTruck)
+                                edited = false
+                                step = 1
+                            },
                             onSaveTemplate = {
                                 runCatching { form.build() }
                                     .onSuccess { pendingTemplateTruck = it }
                                     .onFailure { viewModel.showNotice(it.toUiText(), isError = true) }
                             },
                             onAxleHelp = { axleHelpOpen = true },
-                            onApplyBody = {
-                                runCatching { form.buildBody(state.truck) }
-                                    .onSuccess { skipNextFormRefresh = it != state.truck || !state.isCustomTruck; viewModel.applyCustomTruck(it) }
-                                    .onFailure { viewModel.showNotice(it.toUiText(), isError = true) }
-                            },
-                            onApplyCabin = {
-                                runCatching { form.buildCabin(state.truck) }
-                                    .onSuccess { skipNextFormRefresh = it != state.truck || !state.isCustomTruck; viewModel.applyCustomTruck(it) }
-                                    .onFailure { viewModel.showNotice(it.toUiText(), isError = true) }
+                            onApplyTruck = {
+                                if (form.isValid()) {
+                                    runCatching { form.build() }
+                                        .onSuccess { skipNextFormRefresh = it != state.truck || !state.isCustomTruck; viewModel.applyCustomTruck(it) }
+                                        .onFailure { viewModel.showNotice(it.toUiText(), isError = true) }
+                                } else {
+                                    viewModel.showNotice(com.fleetcontrol.app.ui.common.uiText(R.string.fc_err_check_values), isError = true)
+                                }
                             },
                         )
 
@@ -288,7 +306,6 @@ fun HomeScreen(viewModel: HomeViewModel = viewModel(factory = AppViewModelProvid
                             isPlacing = state.isPlacing,
                             isSuggesting = state.isSuggesting,
                             mode = mode,
-                            onModeChange = { mode = it },
                             colorFor = { cargoColor(it, colorBlind) },
                             onAddCargo = { step = 1 },
                             onRemove = { item ->
@@ -325,50 +342,77 @@ fun HomeScreen(viewModel: HomeViewModel = viewModel(factory = AppViewModelProvid
                     )
                     .padding(start = 16.dp, end = 16.dp, top = 28.dp, bottom = 12.dp),
             ) {
-                if (step == 0) {
-                    FcButton(
-                        text = stringResource(R.string.fc_home_next_cargo),
-                        onClick = { if (applyTruck()) step = 1 },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                } else {
-                    val qty = cargoForm.quantity.trim().toIntOrNull()
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        FcButton(
-                            text = stringResource(R.string.fc_cargo_to_result),
-                            onClick = { goToResult() },
-                            style = FcButtonStyle.Tonal,
-                            enabled = state.cargo.isNotEmpty() && !state.isPlacing,
-                            loading = state.isPlacing,
-                            modifier = Modifier.weight(1f),
-                        )
-                        FcButton(
-                            text = if (qty != null && qty > 0) {
-                                stringResource(R.string.fc_cargo_add_n, qty)
-                            } else {
-                                stringResource(R.string.fc_cargo_add)
-                            },
-                            onClick = {
-                                runCatching { cargoForm.buildItem() }
-                                    .onSuccess { item ->
-                                        viewModel.addCargo(item)
-                                        viewModel.showNotice(
-                                            com.fleetcontrol.app.ui.common.uiText(
-                                                R.string.fc_cargo_added_confirmation,
-                                                item.quantity,
-                                            ),
-                                        )
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (step == 0 && form.axleRows.isNotEmpty()) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FcButton(
+                                text = stringResource(R.string.fc_axle_add),
+                                onClick = {
+                                    if (form.axleRows.size < AxleLimits.MAX_AXLES) {
+                                        form.axleRows.add(AxleDraft())
+                                        edited = true
                                     }
-                                    .onFailure { viewModel.showNotice(it.toUiText(), isError = true) }
-                            },
-                            icon = FcIcons.Plus,
-                            modifier = Modifier.weight(1f),
+                                },
+                                style = FcButtonStyle.Tonal,
+                                icon = FcIcons.Plus,
+                                enabled = form.axleRows.size < AxleLimits.MAX_AXLES,
+                                modifier = Modifier.weight(1f),
+                            )
+                            FcButton(
+                                text = stringResource(R.string.fc_home_axles_clear),
+                                onClick = {
+                                    form.axleRows.clear()
+                                    edited = true
+                                },
+                                style = FcButtonStyle.Outline,
+                            )
+                        }
+                    }
+                    if (step == 0) {
+                        FcButton(
+                            text = stringResource(R.string.fc_home_next_cargo),
+                            onClick = { if (applyTruck()) step = 1 },
+                            modifier = Modifier.fillMaxWidth(),
                         )
+                    } else {
+                        val qty = cargoForm.quantity.trim().toIntOrNull()
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            FcButton(
+                                text = stringResource(R.string.fc_cargo_to_result),
+                                onClick = { goToResult() },
+                                style = FcButtonStyle.Tonal,
+                                enabled = state.cargo.isNotEmpty() && !state.isPlacing,
+                                loading = state.isPlacing,
+                                modifier = Modifier.weight(1f),
+                            )
+                            FcButton(
+                                text = if (qty != null && qty > 0) {
+                                    stringResource(R.string.fc_cargo_add_n, qty)
+                                } else {
+                                    stringResource(R.string.fc_cargo_add)
+                                },
+                                onClick = {
+                                    runCatching { cargoForm.buildItem() }
+                                        .onSuccess { item ->
+                                            viewModel.addCargo(item)
+                                            viewModel.showNotice(
+                                                com.fleetcontrol.app.ui.common.uiText(
+                                                    R.string.fc_cargo_added_confirmation,
+                                                    item.quantity,
+                                                ),
+                                            )
+                                        }
+                                        .onFailure { viewModel.showNotice(it.toUiText(), isError = true) }
+                                },
+                                icon = FcIcons.Plus,
+                                modifier = Modifier.weight(1f),
+                                wrapText = true,
+                            )
+                        }
                     }
                 }
             }
         }
-    }
 
     if (step == 2) {
         removedItem?.let { item ->
@@ -444,6 +488,7 @@ fun HomeScreen(viewModel: HomeViewModel = viewModel(factory = AppViewModelProvid
         SuggestionSheet(
             suggestion = suggestion,
             onApply = viewModel::acceptSuggestion,
+            onApplyAxleAlternative = viewModel::acceptAxleAlternative,
             onSaveOrders = { suggestionSaveOpen = true },
             onDismiss = viewModel::dismissSuggestion,
         )
@@ -511,4 +556,5 @@ fun HomeScreen(viewModel: HomeViewModel = viewModel(factory = AppViewModelProvid
             onDismiss = { saveDialogOpen = false },
         )
     }
+}
 }

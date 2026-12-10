@@ -95,9 +95,11 @@ internal val FcDarkColors = FcColors(
 
 internal fun FcColors.forColorBlind(): FcColors =
     if (isDark) copy(
-        bgBase = Color(0xFF00283F),
-        bgField = Color(0xFF00283F),
-        bgScene = Color(0xFF101D32),
+        bgBase = Color(0xFF071F2B),
+        bgSurface = Color(0xFF0D3040),
+        bgRaised = Color(0xFF16465A),
+        bgField = Color(0xFF092A39),
+        bgScene = Color(0xFF102B3A),
         primary = Color(0xFF56B4E9), onPrimary = Color(0xFF00283F),
         primaryContainer = Color(0xFF004A70), onPrimaryContainer = Color(0xFFCCE5F4),
         accent = Color(0xFFF0B84A),
@@ -106,6 +108,11 @@ internal fun FcColors.forColorBlind(): FcColors =
         danger = Color(0xFFFFA05C), onDanger = Color(0xFF4A1F00), dangerContainer = Color(0xFF4A1F00),
         warning = Color(0xFFF0E442), warningContainer = Color(0xFF3A3600),
     ) else copy(
+        bgBase = Color(0xFFF0F7FA),
+        bgSurface = Color(0xFFFFFFFF),
+        bgRaised = Color(0xFFDCEEF5),
+        bgField = Color(0xFFEAF4F8),
+        bgScene = Color(0xFFD7E8EF),
         primary = Color(0xFF0072B2), onPrimary = Color.White,
         primaryContainer = Color(0xFFCCE5F4), onPrimaryContainer = Color(0xFF00283F),
         accent = Color(0xFFB87800),

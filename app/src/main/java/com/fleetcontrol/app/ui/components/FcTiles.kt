@@ -1,6 +1,8 @@
 package com.fleetcontrol.app.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -40,11 +42,13 @@ fun FcActionTile(
     actionText: String,
     onAction: () -> Unit,
     modifier: Modifier = Modifier,
+    isError: Boolean = false,
 ) {
     val c = FcTheme.colors
     Row(
         modifier
             .fillMaxWidth()
+            .then(if (isError) Modifier.border(BorderStroke(1.5.dp, c.danger), FcShapes.md) else Modifier)
             .clip(FcShapes.md)
             .background(c.bgRaised)
             .padding(start = 14.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),

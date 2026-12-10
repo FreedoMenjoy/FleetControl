@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
@@ -38,6 +40,7 @@ fun FcButton(
     loading: Boolean = false,
     icon: ImageVector? = null,
     contentPadding: PaddingValues = PaddingValues(horizontal = 24.dp),
+    wrapText: Boolean = false,
 ) {
     val c = FcTheme.colors
     val container: Color
@@ -63,7 +66,7 @@ fun FcButton(
         onClick = onClick,
         enabled = enabled && !loading,
         modifier = modifier
-            .height(48.dp)
+            .then(if (wrapText) Modifier.heightIn(min = 48.dp) else Modifier.height(48.dp))
             .defaultMinSize(minWidth = 48.dp)
             .alpha(if (enabled) 1f else 0.38f),
         shape = FcShapes.md,
@@ -73,6 +76,7 @@ fun FcButton(
         contentPadding = contentPadding,
     ) {
         Row(
+            if (wrapText) Modifier.fillMaxWidth() else Modifier,
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -89,10 +93,10 @@ fun FcButton(
             Text(
                 text,
                 style = FcType.labelM,
-                maxLines = 1,
+                maxLines = if (wrapText) 2 else 1,
                 textAlign = TextAlign.Center,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f, fill = false),
+                overflow = if (wrapText) TextOverflow.Clip else TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = wrapText),
             )
         }
     }

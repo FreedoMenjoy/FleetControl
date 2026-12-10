@@ -55,8 +55,21 @@ object TruckPicker {
         return TruckSuggestion.Multiple(split(cargo))
     }
 
-    fun suggestAxleAlternatives(cargo: List<CargoItem>): TruckSuggestion.AxleAlternatives {
-        val candidates = TruckPresets.all.map { truck ->
+    fun suggestAxleAlternatives(
+        cargo: List<CargoItem>,
+        currentTruck: Truck? = null,
+    ): TruckSuggestion.AxleAlternatives {
+        val candidateTrucks = TruckPresets.all.filterNot { candidate ->
+            currentTruck != null && (
+                candidate.name == currentTruck.name ||
+                    (candidate.lengthMm == currentTruck.lengthMm &&
+                        candidate.widthMm == currentTruck.widthMm &&
+                        candidate.heightMm == currentTruck.heightMm &&
+                        candidate.maxLoadKg == currentTruck.maxLoadKg &&
+                        candidate.axles == currentTruck.axles)
+                )
+        }
+        val candidates = candidateTrucks.map { truck ->
             val result = CargoPlanner.plan(truck, cargo, PlacementMode.AXLE_SAFE)
             val overload = result.axleLoads.sumOf { it.overloadKg }
             val maxRatio = result.axleLoads.maxOfOrNull { it.ratio } ?: Double.MAX_VALUE

@@ -6,7 +6,6 @@ import com.fleetcontrol.app.R
 import com.fleetcontrol.app.domain.model.CargoItem
 import com.fleetcontrol.app.domain.model.PalletTemplate
 import com.fleetcontrol.app.domain.model.PlacementMode
-import com.fleetcontrol.app.domain.model.PlacementWarning
 import com.fleetcontrol.app.domain.model.SavedOrder
 import com.fleetcontrol.app.domain.model.StackingRule
 import com.fleetcontrol.app.domain.model.Truck
@@ -187,27 +186,26 @@ class HomeViewModel(
         viewModelScope.launch {
             val result = withContext(Dispatchers.Default) { placePallets(snapshot.truck, snapshot.cargo, mode) }
             _state.update { it.copy(result = result, isPlacing = false) }
-            val failed = PlacementWarning.SOME_NOT_PLACED in result.warnings || PlacementWarning.OVER_CAPACITY in result.warnings
-            when {
-                mode == PlacementMode.AXLE_SAFE && result.hasOverload && result.notPlacedCount == 0 ->
-                    runAxleSuggestion()
-                failed -> runSuggestion(afterFailure = true)
+
+            if (mode == PlacementMode.AXLE_SAFE && result.hasOverload) {
+                _state.update { it.copy(isSuggesting = true) }
+                val alternatives = withContext(Dispatchers.Default) {
+                    TruckPicker.suggestAxleAlternatives(snapshot.cargo, snapshot.truck)
+                }
+                _state.update {
+                    it.copy(
+                        isSuggesting = false,
+                        suggestion = Suggestion(alternatives, afterFailure = true),
+                    )
+                }
             }
         }
     }
 
-    fun suggestTruck() = runSuggestion(afterFailure = false)
+    fun suggestTruck() = runSuggestion()
 
-    private fun runAxleSuggestion() {
-        val cargo = _state.value.cargo
-        _state.update { it.copy(isSuggesting = true) }
-        viewModelScope.launch {
-            val result = withContext(Dispatchers.Default) { TruckPicker.suggestAxleAlternatives(cargo) }
-            _state.update { it.copy(isSuggesting = false, suggestion = Suggestion(result, true)) }
-        }
-    }
 
-    private fun runSuggestion(afterFailure: Boolean) {
+    private fun runSuggestion() {
         val cargo = _state.value.cargo
         if (cargo.isEmpty()) {
             showCargoError()
@@ -216,7 +214,7 @@ class HomeViewModel(
         _state.update { it.copy(isSuggesting = true, cargoError = null) }
         viewModelScope.launch {
             val result = withContext(Dispatchers.Default) { TruckPicker.suggest(cargo) }
-            _state.update { it.copy(isSuggesting = false, suggestion = Suggestion(result, afterFailure)) }
+            _state.update { it.copy(isSuggesting = false, suggestion = Suggestion(result, false)) }
         }
     }
 
@@ -267,6 +265,21 @@ class HomeViewModel(
             )
         }
         place(PlacementMode.COMPACT)
+    }
+
+    fun acceptAxleAlternative(truck: Truck) {
+        rememberTruckUse(truck)
+        _state.update {
+            it.copy(
+                truck = truck,
+                isCustomTruck = false,
+                suggestion = null,
+                result = null,
+                cargoError = null,
+                truckError = null,
+            )
+        }
+        place(PlacementMode.AXLE_SAFE)
     }
 
     fun dismissSuggestion() {

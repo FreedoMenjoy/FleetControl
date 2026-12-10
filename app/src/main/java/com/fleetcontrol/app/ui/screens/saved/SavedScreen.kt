@@ -216,6 +216,7 @@ fun SavedScreen(
                                 style = FcButtonStyle.Tonal,
                                 icon = FcIcons.Export,
                                 modifier = Modifier.weight(1f),
+                                wrapText = true,
                             )
                             FcButton(
                                 text = stringResource(R.string.fc_orders_open),

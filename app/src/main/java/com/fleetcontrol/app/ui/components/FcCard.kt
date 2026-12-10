@@ -13,13 +13,14 @@ import com.fleetcontrol.app.ui.theme.FcTheme
 @Composable
 fun FcCard(
     modifier: Modifier = Modifier,
+    isError: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Surface(
         modifier = modifier,
         shape = FcShapes.lg,
         color = FcTheme.colors.bgSurface,
-        border = BorderStroke(1.dp, FcTheme.colors.borderSubtle),
+        border = BorderStroke(if (isError) 1.5.dp else 1.dp, if (isError) FcTheme.colors.danger else FcTheme.colors.borderSubtle),
     ) {
         Column(content = content)
     }
