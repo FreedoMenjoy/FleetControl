@@ -325,7 +325,7 @@
     <string name="fc_err_axle_max">Ось %1$d: допустимая нагрузка должна быть от 0 до 44000 кг</string>
     <string name="fc_err_axle_empty_gt_max">Ось %1$d: нагрузка без груза больше допустимой</string>
     <string name="fc_err_limit_length">Длина кузова: максимум по ПДД 20 м</string>
-    <string name="fc_err_limit_width">Ширина кузова: максимум по ПДД 2,6 м</string>
+    <string name="fc_err_limit_width">Ширина кузова: максимум по ПДД 2,45 м</string>
     <string name="fc_err_limit_height">Высота кузова: максимум по ПДД 3,2 м</string>
     <string name="fc_err_limit_load">Грузоподъёмность: максимум по ПДД 44 т</string>
     <string name="fc_err_axle_distance">Ось %1$d: расстояние до предыдущей оси должно быть от 0,2 до 15 м</string>

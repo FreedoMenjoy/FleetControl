@@ -326,7 +326,7 @@
     <string name="fc_err_axle_max">Axle %1$d: maximum load must be from 0 to 44000 kg</string>
     <string name="fc_err_axle_empty_gt_max">Axle %1$d: the unladen load is greater than the permissible load</string>
     <string name="fc_err_limit_length">Body length: maximum under traffic rules is 20 m</string>
-    <string name="fc_err_limit_width">Body width: maximum under traffic rules is 2.6 m</string>
+    <string name="fc_err_limit_width">Body width: maximum under traffic rules is 2.45 m</string>
     <string name="fc_err_limit_height">Body height: maximum under traffic rules is 3.2 m</string>
     <string name="fc_err_limit_load">Payload: maximum under traffic rules is 44 t</string>
     <string name="fc_err_axle_distance">Axle %1$d: spacing from the previous axle must be 0.2 to 15 m</string>
