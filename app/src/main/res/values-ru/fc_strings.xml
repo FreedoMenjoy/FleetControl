@@ -121,7 +121,7 @@
     <string name="fc_cargo_header">Добавленные грузы: %1$d шт, %2$s кг</string>
     <string name="fc_cargo_empty">Пока ничего не добавлено</string>
     <string name="fc_cargo_title">%1$s · %2$d шт</string>
-    <string name="fc_cargo_details">%1$dx%2$dx%3$d * %4$sкг</string>
+    <string name="fc_cargo_details">%1$dx%2$dx%3$d мм * %4$sкг</string>
     <string name="fc_cargo_stackable">на неё можно ставить: до %1$d ярусов, сверху до %2$s кг</string>
     <string name="fc_cargo_on_top">можно ставить сверху на другие</string>
     <string name="fc_result_title">Результат: %1$s</string>
