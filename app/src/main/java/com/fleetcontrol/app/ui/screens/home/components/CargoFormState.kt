@@ -16,7 +16,10 @@ import com.fleetcontrol.app.ui.common.optionalNonNegativeDouble
 import com.fleetcontrol.app.ui.common.optionalPositiveInt
 import com.fleetcontrol.app.ui.common.requireNonNegativeDouble
 import com.fleetcontrol.app.ui.common.requirePositiveInt
+import com.fleetcontrol.app.ui.common.toDoubleLoose
 import com.fleetcontrol.app.ui.common.FormError
+import com.fleetcontrol.app.ui.common.PalletRules
+import java.util.Locale
 import com.fleetcontrol.app.ui.common.uiText
 import com.fleetcontrol.app.ui.components.forms.StackingFormState
 
@@ -37,7 +40,16 @@ class CargoFormState {
     var height by mutableStateOf("1500")
     var weight by mutableStateOf("500")
     var quantity by mutableStateOf("10")
+    var submitted by mutableStateOf(false)
     val stacking = StackingFormState()
+
+    fun selectType(next: PalletType) {
+        if (type != next) {
+            type = next
+            submitted = false
+            stacking.reset()
+        }
+    }
 
     fun loadTemplate(t: PalletTemplate) {
         length = t.lengthMm.toString()
@@ -47,7 +59,26 @@ class CargoFormState {
         stacking.load(t.stacking, t.canBePlacedOnTop)
     }
 
+    fun isValid(): Boolean {
+        submitted = true
+        stacking.submitted = true
+        val lengthValue = length.trim().toIntOrNull()
+        val widthValue = width.trim().toIntOrNull()
+        val heightValue = height.trim().toIntOrNull()
+        val weightValue = weight.toDoubleLoose()
+        val quantityValue = quantity.trim().toIntOrNull()
+        val dimensionsValid = type != PalletType.CUSTOM || (
+            lengthValue != null && lengthValue in PalletLimits.MIN_SIDE_MM..PalletLimits.MAX_LENGTH_MM &&
+                widthValue != null && widthValue in PalletLimits.MIN_SIDE_MM..PalletLimits.MAX_WIDTH_MM
+            )
+        val stackingValid = stacking.isValid(PalletRules(Locale.getDefault()))
+        return dimensionsValid && heightValue != null && heightValue in PalletLimits.MIN_HEIGHT_MM..PalletLimits.MAX_HEIGHT_MM &&
+            weightValue != null && weightValue in PalletLimits.MIN_WEIGHT_KG..PalletLimits.MAX_WEIGHT_KG &&
+            quantityValue != null && quantityValue in PalletLimits.MIN_QUANTITY..PalletLimits.MAX_QUANTITY && stackingValid
+    }
+
     fun buildItem(): CargoItem {
+        if (!isValid()) throw FormError(uiText(R.string.fc_err_check_values))
         val pallet = if (type == PalletType.CUSTOM) {
             Pallet(
                 PalletType.CUSTOM,
@@ -68,12 +99,22 @@ class CargoFormState {
         return item
     }
 
-    fun buildTemplateDraft(): PalletTemplateDraft = PalletTemplateDraft(
-        lengthMm = length.requirePositiveInt(R.string.fc_err_pallet_length),
-        widthMm = width.requirePositiveInt(R.string.fc_err_pallet_width),
-        heightMm = height.optionalPositiveInt(R.string.fc_err_pallet_height),
-        weightKg = weight.optionalNonNegativeDouble(R.string.fc_err_weight),
-        stacking = stacking.buildRule(),
-        canBePlacedOnTop = stacking.buildCanBeOnTop(),
-    )
+    fun buildTemplateDraft(): PalletTemplateDraft {
+        submitted = true
+        stacking.submitted = true
+        val draft = PalletTemplateDraft(
+            lengthMm = length.requirePositiveInt(R.string.fc_err_pallet_length),
+            widthMm = width.requirePositiveInt(R.string.fc_err_pallet_width),
+            heightMm = height.optionalPositiveInt(R.string.fc_err_pallet_height),
+            weightKg = weight.optionalNonNegativeDouble(R.string.fc_err_weight),
+            stacking = stacking.buildRule(),
+            canBePlacedOnTop = stacking.buildCanBeOnTop(),
+        )
+        if (!PalletLimits.isValidSize(draft.lengthMm, draft.widthMm) ||
+            (draft.heightMm != null && draft.heightMm !in PalletLimits.MIN_HEIGHT_MM..PalletLimits.MAX_HEIGHT_MM) ||
+            (draft.weightKg != null && draft.weightKg !in PalletLimits.MIN_WEIGHT_KG..PalletLimits.MAX_WEIGHT_KG) ||
+            !stacking.isValid(PalletRules(Locale.getDefault()))
+        ) throw FormError(uiText(R.string.fc_err_check_values))
+        return draft
+    }
 }
