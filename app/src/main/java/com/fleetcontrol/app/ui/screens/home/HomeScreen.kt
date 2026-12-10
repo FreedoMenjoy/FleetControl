@@ -203,6 +203,22 @@ fun HomeScreen(viewModel: HomeViewModel = viewModel(factory = AppViewModelProvid
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(200.dp),
+                selectedPalletInfo = {
+                    if (selectedPallet != null && selectedItem != null) {
+                        FcPalletInfoCard(
+                            color = colorFor(selectedItem.id),
+                            title = cargoTitle(ctx, selectedItem),
+                            meta = ctx.getString(
+                                R.string.fc_cargo_details,
+                                selectedPallet.lengthMm, selectedPallet.widthMm, selectedPallet.heightMm,
+                                formatKg(selectedPallet.weightKg),
+                            ),
+                            tier = selectedPallet.tier + 1,
+                            distanceText = formatMeters(selectedPallet.xMm, locale),
+                            onClose = { selectedIndex = null },
+                        )
+                    }
+                },
             )
 
             Surface(

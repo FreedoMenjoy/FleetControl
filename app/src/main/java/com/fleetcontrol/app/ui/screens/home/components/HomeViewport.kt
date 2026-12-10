@@ -9,15 +9,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -43,6 +44,7 @@ import com.fleetcontrol.app.domain.model.PlacedCargo
 import com.fleetcontrol.app.ui.icons.FcIcons
 import com.fleetcontrol.app.ui.render.AxleDraw
 import com.fleetcontrol.app.ui.screens.home.TruckView
+import com.fleetcontrol.app.ui.screens.home.rememberTruckCameraState
 import com.fleetcontrol.app.ui.theme.FcShapes
 import com.fleetcontrol.app.ui.theme.FcTheme
 import com.fleetcontrol.app.ui.theme.FcType
@@ -58,11 +60,12 @@ fun HomeViewport(
     selectedIndex: Int?,
     onPalletTap: (Int?) -> Unit,
     modifier: Modifier = Modifier,
+    selectedPalletInfo: @Composable () -> Unit = {},
 ) {
     val c = FcTheme.colors
     var hintOpen by remember { mutableStateOf(false) }
     var fullscreen by remember { mutableStateOf(false) }
-    var resetKey by remember { mutableIntStateOf(0) }
+    val cameraState = rememberTruckCameraState()
 
     Box(
         modifier.background(c.bgScene),
@@ -76,7 +79,7 @@ fun HomeViewport(
             selectedIndex = selectedIndex,
             onPalletTap = onPalletTap,
             modifier = Modifier.fillMaxSize(),
-            resetKey = resetKey,
+            cameraState = cameraState,
         )
 
         Row(
@@ -122,7 +125,7 @@ fun HomeViewport(
                 .padding(end = 16.dp, bottom = 40.dp),
         ) {
             hintOpen = false
-            resetKey++
+            cameraState.reset()
         }
 
         if (hintOpen) {
@@ -149,7 +152,7 @@ fun HomeViewport(
 
     if (fullscreen) {
         Dialog(
-            onDismissRequest = { fullscreen = false },
+            onDismissRequest = { hintOpen = false; fullscreen = false },
             properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
         ) {
             Box(Modifier.fillMaxSize().background(c.bgScene)) {
@@ -161,17 +164,60 @@ fun HomeViewport(
                     showBody = showBody,
                     selectedIndex = selectedIndex,
                     onPalletTap = onPalletTap,
+                    cameraState = cameraState,
                     modifier = Modifier.fillMaxSize(),
                 )
-                SceneButton(
-                    FcIcons.Close,
-                    stringResource(R.string.fc_sheet_close),
+
+                // Keep the same scene controls available in fullscreen mode.
+                Row(
                     Modifier
-                        .align(Alignment.TopEnd)
+                        .align(Alignment.TopStart)
                         .statusBarsPadding()
-                        .padding(16.dp),
+                        .padding(start = 16.dp, top = 16.dp)
+                        .clip(FcShapes.md)
+                        .background(c.bgSurface)
+                        .clickable(role = Role.Switch, onClick = onToggleBody)
+                        .padding(start = 12.dp, end = 14.dp, top = 10.dp, bottom = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    fullscreen = false
+                    Icon(FcIcons.Eye, contentDescription = null, tint = if (showBody) c.textPrimary else c.textSecondary, modifier = Modifier.size(18.dp))
+                    Text(stringResource(R.string.fc_home_bounds), style = FcType.labelS, color = c.textPrimary)
+                }
+
+                Column(
+                    Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    SceneButton(FcIcons.Info, stringResource(R.string.fc_view_hint_title)) {
+                        hintOpen = !hintOpen
+                    }
+                    SceneButton(FcIcons.Rotate, stringResource(R.string.fc_home_reset)) {
+                        cameraState.reset()
+                    }
+                    SceneButton(FcIcons.Close, stringResource(R.string.fc_sheet_close)) {
+                        hintOpen = false
+                        fullscreen = false
+                    }
+                }
+
+                if (hintOpen) {
+                    Popup(
+                        alignment = Alignment.TopEnd,
+                        properties = PopupProperties(focusable = false, dismissOnClickOutside = true, clippingEnabled = false),
+                        onDismissRequest = { hintOpen = false },
+                    ) {
+                        ViewHelpPopup(
+                            Modifier.padding(top = 70.dp, end = 68.dp),
+                            onClose = { hintOpen = false },
+                        )
+                    }
+                }
+
+                Box(
+                    Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(16.dp),
+                ) {
+                    selectedPalletInfo()
                 }
             }
         }
