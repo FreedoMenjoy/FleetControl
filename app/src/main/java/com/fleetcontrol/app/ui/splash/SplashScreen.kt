@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -26,50 +25,25 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.geometry.CornerRadius
+import com.fleetcontrol.app.ui.theme.FcTheme
+import com.fleetcontrol.app.ui.theme.SplashStyle
 import kotlinx.coroutines.delay
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
-private class SplashPalette(
-    val bgTop: Color, val bgBottom: Color, val glow: Color,
-    val waves: List<Color>,
-    val road: Color, val dash: Color,
-    val trailer: Color, val trailerStripe: Color, val cab: Color, val glass: Color,
-    val tire: Color, val hub: Color, val text: Color,
-) {
-    companion object {
-        val Light = SplashPalette(
-            bgTop = Color(0xFFEAF4FF), bgBottom = Color(0xFFB9DCFF), glow = Color(0xCCFFFFFF),
-            waves = listOf(Color(0x595AA9FF), Color(0x732F80ED), Color(0xA61565C0)),
-            road = Color(0xFF1B3A6B), dash = Color(0xCCFFFFFF),
-            trailer = Color(0xFF2F80ED), trailerStripe = Color(0xFF1565C0), cab = Color(0xFF1565C0), glass = Color(0xFFD6EBFF),
-            tire = Color(0xFF0D2547), hub = Color(0xFFE3F2FD), text = Color(0xFF0D3B7A),
-        )
-        val Dark = SplashPalette(
-            bgTop = Color(0xFF040B1A), bgBottom = Color(0xFF0B2A5B), glow = Color(0x551E88E5),
-            waves = listOf(Color(0x4D1E88E5), Color(0x4042A5F5), Color(0xBF0D47A1)),
-            road = Color(0xFF14365F), dash = Color(0xB390CAF9),
-            trailer = Color(0xFF42A5F5), trailerStripe = Color(0xFF1E88E5), cab = Color(0xFF1E88E5), glass = Color(0xFF0A1A33),
-            tire = Color(0xFF020814), hub = Color(0xFF90CAF9), text = Color(0xFFBBDEFB),
-        )
-    }
-}
-
-
 @Composable
 fun SplashScreen(onFinished: () -> Unit) {
-    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    val palette = if (dark) SplashPalette.Dark else SplashPalette.Light
+    val themeColors = FcTheme.colors
+    val palette = FcTheme.splash
+    val dark = themeColors.isDark
     val entry = remember { Animatable(0f) }
     val nameAlpha = remember { Animatable(0f) }
     val infinite = rememberInfiniteTransition(label = "splash")
@@ -114,7 +88,7 @@ fun SplashScreen(onFinished: () -> Unit) {
                     translationY = (0.5f - bob) * 2f
                 },
         ) {
-            drawSpinningWheels(wheel)
+            drawSpinningWheels(wheel, palette.hub)
         }
         Image(
             painter = painterResource(if (dark) com.fleetcontrol.app.R.drawable.wordmark else com.fleetcontrol.app.R.drawable.wordmark_light_theme),
@@ -131,7 +105,7 @@ fun SplashScreen(onFinished: () -> Unit) {
         )
     }
 }
-private fun DrawScope.drawSplash(p: SplashPalette, entry: Float, wave: Float, wheel: Float, road: Float, bob: Float) {
+private fun DrawScope.drawSplash(p: com.fleetcontrol.app.ui.theme.SplashStyle, entry: Float, wave: Float, wheel: Float, road: Float, bob: Float) {
     val w = size.width
     val h = size.height
     val u = w / 100f
@@ -176,16 +150,16 @@ private fun DrawScope.drawSplash(p: SplashPalette, entry: Float, wave: Float, wh
     }
 }
 
-private fun DrawScope.drawSpeedLines(p: SplashPalette, x0: Float, groundY: Float, u: Float, road: Float, entry: Float) {
+private fun DrawScope.drawSpeedLines(p: com.fleetcontrol.app.ui.theme.SplashStyle, x0: Float, groundY: Float, u: Float, road: Float, entry: Float) {
     val alpha = 0.55f * (1f - entry * 0.3f)
     listOf(-12f to 5f, -17f to 9.5f, -10f to 14f).forEachIndexed { i, (off, up) ->
         val len = (6f + 3f * ((road + i * 0.33f) % 1f)) * u
         val xs = x0 + off * u
-        drawLine(p.hub.copy(alpha = alpha), Offset(xs - len, groundY - up * u), Offset(xs, groundY - up * u), strokeWidth = 0.45f * u, cap = StrokeCap.Round)
+        drawLine(p.dash.copy(alpha = alpha), Offset(xs - len, groundY - up * u), Offset(xs, groundY - up * u), strokeWidth = 0.45f * u, cap = StrokeCap.Round)
     }
 }
 
-private fun DrawScope.drawSpinningWheels(rotation: Float) {
+private fun DrawScope.drawSpinningWheels(rotation: Float, spokeColor: Color) {
     val centers = listOf(0.1392f to 0.877f, 0.2386f to 0.877f, 0.8854f to 0.877f)
     val radius = size.width * 0.038f
     val innerRadius = size.width * 0.009f
@@ -202,7 +176,7 @@ private fun DrawScope.drawSpinningWheels(rotation: Float) {
                 center.x + cos(angle).toFloat() * radius,
                 center.y + sin(angle).toFloat() * radius,
             )
-            drawLine(Color(0xFF0D2547).copy(alpha = 0.82f), start, end, strokeWidth = stroke, cap = StrokeCap.Round)
+            drawLine(spokeColor.copy(alpha = 0.82f), start, end, strokeWidth = stroke, cap = StrokeCap.Round)
         }
     }
 }

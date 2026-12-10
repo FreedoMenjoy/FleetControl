@@ -17,6 +17,14 @@ val LocalFcColors = staticCompositionLocalOf { FcLightColors }
 object FcTheme {
     val colors: FcColors
         @Composable @ReadOnlyComposable get() = LocalFcColors.current
+
+    val splash: SplashStyle
+        @Composable @ReadOnlyComposable get() = when {
+            LocalColorBlindMode.current && colors.isDark -> SplashStyles.DarkColorBlind
+            LocalColorBlindMode.current -> SplashStyles.Light.forColorBlind(true)
+            colors.isDark -> SplashStyles.Dark
+            else -> SplashStyles.Light
+        }
 }
 
 private fun FcColors.toMaterial() = if (isDark) {
