@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -32,6 +33,7 @@ import com.fleetcontrol.app.ui.common.optionalPositiveInt
 import com.fleetcontrol.app.ui.common.requirePositiveInt
 import com.fleetcontrol.app.ui.common.toDoubleLoose
 import com.fleetcontrol.app.ui.common.toUiText
+import com.fleetcontrol.app.ui.components.FcCard
 import com.fleetcontrol.app.ui.components.FcActionTile
 import com.fleetcontrol.app.ui.components.FcBottomSheet
 import com.fleetcontrol.app.ui.components.FcButton
@@ -264,26 +266,34 @@ fun TruckTemplateSheet(
             label = stringResource(R.string.fc_kv_volume),
             value = stringResource(R.string.fc_unit_m3, volumeText),
         )
-        Text(stringResource(R.string.fc_template_cabin_section), style = FcType.titleS, color = c.textPrimary)
-        val cabinLengthValue = form.cabinLength.toDoubleLoose()
-        val cabinGapValue = form.cabinGap.toDoubleLoose()
-        // The form stores metres, while the field is labelled in centimetres.
-        val cabinGapCm = cabinGapValue?.times(100.0)
-        val cabinLengthError = if (cabinLengthValue != null && (cabinLengthValue * 1000).roundToInt() !in 1800..4000) stringResource(R.string.fc_home_cabin_length_error) else null
-        val cabinGapError = if (cabinGapCm != null && cabinGapCm !in 2.0..200.0) stringResource(R.string.fc_home_cabin_gap_error) else null
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            FcTextField(
-                stringResource(R.string.fc_home_cabin_length), form.cabinLength, { form.updateCabinLength(it) },
-                Modifier.weight(1f), unit = stringResource(R.string.fc_unit_short_m),
-                keyboardType = KeyboardType.Decimal, error = cabinLengthError,
-            )
-            FcTextField(
-                stringResource(R.string.fc_home_cabin_gap),
-                cabinGapCm?.let { formatDecimal1(it, locale) }.orEmpty(),
-                { value -> form.updateCabinGap(value.toDoubleLoose()?.div(100.0)?.toString().orEmpty()) },
-                Modifier.weight(1f), unit = stringResource(R.string.fc_unit_short_cm),
-                keyboardType = KeyboardType.Decimal, error = cabinGapError,
-            )
+        FcCard(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Text(stringResource(R.string.fc_template_cabin_section), style = FcType.titleS, color = c.textPrimary)
+                val cabinLengthValue = form.cabinLength.toDoubleLoose()
+                val cabinGapValue = form.cabinGap.toDoubleLoose()
+                // The form stores metres, while the field is labelled in centimetres.
+                val cabinGapCm = cabinGapValue?.times(100.0)
+                val cabinLengthError = if (cabinLengthValue != null && (cabinLengthValue * 1000).roundToInt() !in 1800..4000) {
+                    stringResource(R.string.fc_home_cabin_length_error)
+                } else null
+                val cabinGapError = if (cabinGapCm != null && cabinGapCm !in 2.0..200.0) {
+                    stringResource(R.string.fc_home_cabin_gap_error)
+                } else null
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    FcTextField(
+                        stringResource(R.string.fc_home_cabin_length), form.cabinLength, { form.updateCabinLength(it) },
+                        Modifier.weight(1f), unit = stringResource(R.string.fc_unit_short_m),
+                        keyboardType = KeyboardType.Decimal, error = cabinLengthError,
+                    )
+                    FcTextField(
+                        stringResource(R.string.fc_home_cabin_gap),
+                        cabinGapCm?.let { formatDecimal1(it, locale) }.orEmpty(),
+                        { value -> form.updateCabinGap(value.toDoubleLoose()?.div(100.0)?.toString().orEmpty()) },
+                        Modifier.weight(1f), unit = stringResource(R.string.fc_unit_short_cm),
+                        keyboardType = KeyboardType.Decimal, error = cabinGapError,
+                    )
+                }
+            }
         }
         FcActionTile(
             title = stringResource(R.string.fc_axles_tile_title),
