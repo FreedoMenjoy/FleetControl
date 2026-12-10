@@ -33,7 +33,7 @@ jobs:
         run: chmod -R 777 ./gradlew
       
       - name: Build APK
-        run: ./gradlew assembleRealease
+        run: ./gradlew assembleRelease
 
       - name: Build AAB
-        run: ./gradlew bundleRealese
+        run: ./gradlew bundleRelease
