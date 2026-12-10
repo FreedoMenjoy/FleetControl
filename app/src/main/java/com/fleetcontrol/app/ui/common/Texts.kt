@@ -64,6 +64,18 @@ fun truckDisplayName(ctx: Context, name: String?): String = when (name) {
     "Газель" -> ctx.getString(R.string.fc_preset_gazelle)
     "Грузовик 5 т" -> ctx.getString(R.string.fc_preset_truck5t)
     "Фура 13,6 м" -> ctx.getString(R.string.fc_preset_semi)
+    "Грузовик 3,5 т" -> ctx.getString(R.string.fc_preset_truck3_5t)
+    "Грузовик 7,5 т" -> ctx.getString(R.string.fc_preset_truck7_5t)
+    "Грузовик 10 т" -> ctx.getString(R.string.fc_preset_truck10t)
+    "Грузовик 12 т" -> ctx.getString(R.string.fc_preset_truck12t)
+    "Грузовик 15 т" -> ctx.getString(R.string.fc_preset_truck15t)
+    "Грузовик 18 т" -> ctx.getString(R.string.fc_preset_truck18t)
+    "Грузовик 20 т" -> ctx.getString(R.string.fc_preset_truck20t)
+    "Грузовик 26 т" -> ctx.getString(R.string.fc_preset_truck26t)
+    "Грузовик 32 т" -> ctx.getString(R.string.fc_preset_truck32t)
+    "Полуприцеп 12 м" -> ctx.getString(R.string.fc_preset_semi12)
+    "Полуприцеп 13,6 м (рефрижератор)" -> ctx.getString(R.string.fc_preset_reefer)
+    "Автопоезд 16,5 м" -> ctx.getString(R.string.fc_preset_roadtrain)
     else -> name
 }
 

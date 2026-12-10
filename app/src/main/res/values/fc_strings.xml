@@ -7,7 +7,7 @@
     <string name="fc_help3d_rotate">Drag with a finger to rotate the diagram</string>
     <string name="fc_help3d_pinch">Pinch with two fingers to zoom</string>
     <string name="fc_truck_copy_to_custom">Edit as a custom vehicle</string>
-    <string name="app_name">FleetControl</string>
+    <string name="app_name" translatable="false">FleetControl</string>
     <string name="fc_ok">OK</string>
     <string name="fc_cancel">Cancel</string>
     <string name="fc_save">Save</string>
@@ -44,6 +44,18 @@
     <string name="fc_preset_gazelle">Gazelle (van)</string>
     <string name="fc_preset_truck5t">5 t truck</string>
     <string name="fc_preset_semi">13.6 m semi-trailer</string>
+    <string name="fc_preset_truck3_5t">3.5 t truck</string>
+    <string name="fc_preset_truck7_5t">7.5 t truck</string>
+    <string name="fc_preset_truck10t">10 t truck</string>
+    <string name="fc_preset_truck12t">12 t truck</string>
+    <string name="fc_preset_truck15t">15 t truck</string>
+    <string name="fc_preset_truck18t">18 t truck</string>
+    <string name="fc_preset_truck20t">20 t truck</string>
+    <string name="fc_preset_truck26t">26 t truck</string>
+    <string name="fc_preset_truck32t">32 t truck</string>
+    <string name="fc_preset_semi12">12 m semi-trailer</string>
+    <string name="fc_preset_reefer">13.6 m semi-trailer (refrigerated)</string>
+    <string name="fc_preset_roadtrain">16.5 m road train</string>
     <string name="fc_field_length_m">Length, m</string>
     <string name="fc_field_width_m">Width, m</string>
     <string name="fc_field_height_m">Height, m</string>
@@ -263,7 +275,7 @@
     <string name="fc_axle_alternative_line">Axle %1$d: permissible load %2$s kg, %3$d tyres</string>
     <string name="fc_axle_alternatives_closest_title">Closest axle-load alternatives</string>
     <string name="fc_axle_alternatives_closest_intro">No ready-made vehicle was found that carries the entire cargo without axle overload. These are the two closest options by axle load; the result may still include an overload or unplaced cargo. Check vehicle documents and review the arrangement</string>
-<string name="fc_sheet_truck_title">Truck template</string>
+    <string name="fc_sheet_truck_title">Truck template</string>
     <string name="fc_sheet_pallet_title">Pallet template</string>
     <string name="fc_lbl_name">Name (optional)</string>
     <string name="fc_lbl_name_optional">Name (optional)</string>
@@ -277,7 +289,7 @@
     <string name="fc_axles_tile_title">Axles</string>
     <string name="fc_axles_tile_none">Not set</string>
     <string name="fc_unit_short_cm">cm</string>
-<string name="fc_orders_empty_title">No saved orders</string>
+    <string name="fc_orders_empty_title">No saved orders</string>
     <string name="fc_orders_empty_text">Arrange cargo on the home screen and tap “Save order”. Or import a JSON from a colleague</string>
     <string name="fc_orders_import_json">Import JSON</string>
     <string name="fc_orders_sub">%1$s, %2$s, %3$s</string>
@@ -294,7 +306,7 @@
     <string name="fc_orders_open">Open</string>
     <string name="fc_orders_rename">Rename</string>
     <string name="fc_orders_rename_title">Order name</string>
-<string name="fc_save_and_send">Send</string>
+    <string name="fc_save_and_send">Send</string>
     <string name="fc_cargo_added_confirmation">Pallets added: %1$d</string>
     <string name="fc_err_positive">The value must be greater than zero</string>
     <string name="fc_err_negative">The value cannot be negative</string>
@@ -326,8 +338,8 @@
     <string name="fc_axle_first_seat">First axle: under the driver\'s seat</string>
     <string name="fc_axle_distance_prev">Spacing between adjacent axles, m: %1$s</string>
     <string name="fc_pdd_max_t">Maximum under traffic rules: %1$s t</string>
-<string name="fc_refrigerated_note_body">These dimensions are typical for refrigerated and insulated bodies</string>
-<string name="fc_nav_orders">Orders</string>
+    <string name="fc_refrigerated_note_body">These dimensions are typical for refrigerated and insulated bodies</string>
+    <string name="fc_nav_orders">Orders</string>
 
     <string name="fc_splash_tagline">Pallet arrangement in a truck body</string>
     <string name="fc_splash_loading">Preparing the 3D view</string>
@@ -366,7 +378,7 @@
     <string name="fc_tpl_empty_trucks_text">Save your truck once and it will appear in the selection list on the home screen</string>
     <string name="fc_tpl_delete_title">Delete template?</string>
     <string name="fc_tpl_delete_body">“%1$s” will disappear from the list. Orders you have already saved will not change</string>
-<string name="fc_axles_sheet_title">Axles</string>
+    <string name="fc_axles_sheet_title">Axles</string>
     <string name="fc_axles_sheet_title_named">Axles, %1$s</string>
     <string name="fc_axles_sheet_hint">The reference point is the front wall of the body. Enter the first axle under the cab as a negative value. Measure all other axles from the front wall of the body to the centre of each axle. Adjacent axles must be 0.2 to 15 m apart</string>
     <string name="fc_axle_dist_lbl">Spacing between adjacent axles, m</string>
@@ -418,7 +430,7 @@
     <string name="fc_home_cabin_gap_error">Gap must be 2–200 cm</string>
     <string name="fc_home_cabin_sub">Set the cab length and the gap between the cab and the body</string>
     <string name="fc_template_cabin_section">Cabin</string>
-<string name="fc_sheet_suggest_failed_intro">The cargo does not fit into the selected vehicle. Here is the smallest vehicle allowed by road rules that fits everything:</string>
+    <string name="fc_sheet_suggest_failed_intro">The cargo does not fit into the selected vehicle. Here is the smallest vehicle allowed by road rules that fits everything:</string>
     <string name="fc_sheet_suggest_fit">Suitable vehicle</string>
     <string name="fc_sheet_suggest_note">The dimensions will be applied to the body and the cargo will be arranged right away</string>
     <string name="fc_sheet_multi_intro">All cargo will not fit into one vehicle under road rules (maximum %1$s × %2$s × %3$s m, %4$s t). We split it like this: the first vehicles are filled completely, the last one is chosen with minimal dimensions</string>
@@ -449,7 +461,7 @@
     <string name="fc_sheet_order_from">Order from %1$s</string>
     <string name="fc_msg_order_saved2">Order “%1$s” saved to Orders</string>
     <string name="fc_sheet_multi_warn_body">Each vehicle will be saved as a separate order in the Orders tab</string>
-<string name="fc_cargo_type_title">Pallet type</string>
+    <string name="fc_cargo_type_title">Pallet type</string>
     <string name="fc_cargo_base">Base</string>
     <string name="fc_cargo_params_hw">Height and weight</string>
     <string name="fc_cargo_params_all">Size and weight</string>
@@ -465,5 +477,5 @@
     <string name="fc_cargo_to_result">To result</string>
     <string name="fc_cargo_add_n">Add %1$d pcs</string>
     <string name="fc_cargo_add">Add</string>
-        <string name="fc_axle_body_position_negative_error">Enter a positive position from the front wall of the body for all following axles</string>
+    <string name="fc_axle_body_position_negative_error">Enter a positive position from the front wall of the body for all following axles</string>
 </resources>

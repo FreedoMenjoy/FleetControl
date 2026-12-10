@@ -43,6 +43,18 @@
     <string name="fc_preset_gazelle">Газель (фургон)</string>
     <string name="fc_preset_truck5t">Грузовик 5 т</string>
     <string name="fc_preset_semi">Фура 13,6 м</string>
+    <string name="fc_preset_truck3_5t">Грузовик 3,5 т</string>
+    <string name="fc_preset_truck7_5t">Грузовик 7,5 т</string>
+    <string name="fc_preset_truck10t">Грузовик 10 т</string>
+    <string name="fc_preset_truck12t">Грузовик 12 т</string>
+    <string name="fc_preset_truck15t">Грузовик 15 т</string>
+    <string name="fc_preset_truck18t">Грузовик 18 т</string>
+    <string name="fc_preset_truck20t">Грузовик 20 т</string>
+    <string name="fc_preset_truck26t">Грузовик 26 т</string>
+    <string name="fc_preset_truck32t">Грузовик 32 т</string>
+    <string name="fc_preset_semi12">Полуприцеп 12 м</string>
+    <string name="fc_preset_reefer">Полуприцеп 13,6 м (рефрижератор)</string>
+    <string name="fc_preset_roadtrain">Автопоезд 16,5 м</string>
     <string name="fc_field_length_m">Длина, м</string>
     <string name="fc_field_width_m">Ширина, м</string>
     <string name="fc_field_height_m">Высота, м</string>
@@ -262,7 +274,7 @@
     <string name="fc_axle_alternative_line">Ось %1$d: допустимая нагрузка %2$s кг, шин: %3$d</string>
     <string name="fc_axle_alternatives_closest_title">Наиболее близкие варианты по нагрузке на оси</string>
     <string name="fc_axle_alternatives_closest_intro">Не найдено двух готовых машин, на которых весь груз помещается без перегруза осей. Ниже показаны два наиболее близких варианта по распределению нагрузки; перегруз или неразмещённый груз всё ещё возможны. Проверьте параметры по документам автомобиля и результат расстановки</string>
-<string name="fc_sheet_truck_title">Шаблон кузова</string>
+    <string name="fc_sheet_truck_title">Шаблон кузова</string>
     <string name="fc_sheet_pallet_title">Шаблон паллеты</string>
     <string name="fc_lbl_name">Название (необязательно)</string>
     <string name="fc_lbl_name_optional">Название (необязательно)</string>
@@ -276,7 +288,7 @@
     <string name="fc_axles_tile_title">Оси</string>
     <string name="fc_axles_tile_none">Не заданы</string>
     <string name="fc_unit_short_cm">см</string>
-<string name="fc_orders_empty_title">Сохранённых заказов нет</string>
+    <string name="fc_orders_empty_title">Сохранённых заказов нет</string>
     <string name="fc_orders_empty_text">Расставьте груз на главной и нажмите «Сохранить заказ». Или импортируйте JSON от коллеги</string>
     <string name="fc_orders_import_json">Импортировать JSON</string>
     <string name="fc_orders_sub">%1$s, %2$s, %3$s</string>
@@ -293,7 +305,7 @@
     <string name="fc_orders_open">Открыть</string>
     <string name="fc_orders_rename">Переименовать</string>
     <string name="fc_orders_rename_title">Название заказа</string>
-<string name="fc_save_and_send">Отправить</string>
+    <string name="fc_save_and_send">Отправить</string>
     <string name="fc_cargo_added_confirmation">Добавлено паллет: %1$d</string>
     <string name="fc_err_positive">Значение должно быть больше нуля</string>
     <string name="fc_err_negative">Значение не может быть отрицательным</string>
@@ -325,8 +337,8 @@
     <string name="fc_axle_first_seat">Первая ось: под сиденьем водителя</string>
     <string name="fc_axle_distance_prev">Расстояние между соседними осями, м: %1$s</string>
     <string name="fc_pdd_max_t">Максимум по ПДД: %1$s т</string>
-<string name="fc_refrigerated_note_body">Такие размеры характерны для рефрижераторных и изотермических кузовов</string>
-<string name="fc_nav_orders">Заказы</string>
+    <string name="fc_refrigerated_note_body">Такие размеры характерны для рефрижераторных и изотермических кузовов</string>
+    <string name="fc_nav_orders">Заказы</string>
 
     <string name="fc_splash_tagline">Расстановка паллет в кузове</string>
     <string name="fc_splash_loading">Готовим 3D-схему</string>
@@ -365,7 +377,7 @@
     <string name="fc_tpl_empty_trucks_text">Сохраните свою машину один раз, и она появится в списке выбора на главной</string>
     <string name="fc_tpl_delete_title">Удалить шаблон?</string>
     <string name="fc_tpl_delete_body">«%1$s» пропадёт из списка. Уже сохранённые заказы не изменятся</string>
-<string name="fc_axles_sheet_title">Оси</string>
+    <string name="fc_axles_sheet_title">Оси</string>
     <string name="fc_axles_sheet_title_named">Оси, %1$s</string>
     <string name="fc_axles_sheet_hint">Точка отсчёта — передняя стенка кузова. Первую ось под кабиной укажите отрицательным значением. Остальные оси измеряйте от передней стенки кузова до центра каждой оси. Расстояние между соседними осями должно быть от 0,2 до 15 м</string>
     <string name="fc_axle_dist_lbl">Расстояние между соседними осями, м</string>
@@ -417,7 +429,7 @@
     <string name="fc_home_cabin_gap_error">Зазор: от 2 до 200 см</string>
     <string name="fc_home_cabin_sub">Укажите длину кабины и расстояние от неё до кузова</string>
     <string name="fc_template_cabin_section">Кабина</string>
-<string name="fc_sheet_suggest_failed_intro">В выбранную машину груз не помещается. Вот самая маленькая машина по ПДД, в которую войдёт всё:</string>
+    <string name="fc_sheet_suggest_failed_intro">В выбранную машину груз не помещается. Вот самая маленькая машина по ПДД, в которую войдёт всё:</string>
     <string name="fc_sheet_suggest_fit">Подходящая машина</string>
     <string name="fc_sheet_suggest_note">Размеры применятся к кузову, груз расставится сразу</string>
     <string name="fc_sheet_multi_intro">Весь груз не войдёт в одну машину по ПДД (максимум %1$s × %2$s × %3$s м, %4$s т). Делим так: первые заполнены полностью, последняя подобрана по минимальным размерам</string>
@@ -448,7 +460,7 @@
     <string name="fc_sheet_order_from">Заказ от %1$s</string>
     <string name="fc_msg_order_saved2">Заказ «%1$s» сохранён в «Заказы»</string>
     <string name="fc_sheet_multi_warn_body">Каждая машина сохранится отдельным заказом во вкладке «Заказы»</string>
-<string name="fc_cargo_type_title">Тип паллеты</string>
+    <string name="fc_cargo_type_title">Тип паллеты</string>
     <string name="fc_cargo_base">Основание</string>
     <string name="fc_cargo_params_hw">Высота и вес</string>
     <string name="fc_cargo_params_all">Размеры и вес</string>
@@ -464,5 +476,5 @@
     <string name="fc_cargo_to_result">К итогу</string>
     <string name="fc_cargo_add_n">Добавить %1$d шт</string>
     <string name="fc_cargo_add">Добавить</string>
-        <string name="fc_axle_body_position_negative_error">Для последующих осей укажите положительное положение от передней стенки кузова</string>
+    <string name="fc_axle_body_position_negative_error">Для последующих осей укажите положительное положение от передней стенки кузова</string>
 </resources>
