@@ -53,6 +53,9 @@ dependencies {
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
+    // Kaspresso: UI-тесты и поддержка Jetpack Compose
+    androidTestImplementation("com.kaspersky.android-components:kaspresso:1.6.1")
+    androidTestImplementation("com.kaspersky.android-components:kaspresso-compose-support:1.6.1")
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     debugImplementation(libs.androidx.compose.ui.tooling)
